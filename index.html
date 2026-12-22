@@ -137,7 +137,7 @@ $("btnSend").onclick = async () => {
       uid: myUid, name: me.name, text, ts: serverTimestamp(), mention
     });
     $("text").value="";
-  }catch(e){ $("sendErr").textContent = "Não enviou (sem acesso ou pausado)."; }
+  }catch(e){ $("sendErr").textContent = "Não enviou: " + (e.code||e.message||"erro"); }
   $("btnSend").disabled = false;
 };
 $("text").addEventListener("keydown",e=>{
