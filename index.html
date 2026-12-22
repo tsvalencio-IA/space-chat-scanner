@@ -74,12 +74,28 @@
   body.light button.ghost{background:rgba(18,32,60,.04)}
   #btnTheme{position:absolute;right:14px;top:14px}
   header{position:sticky}
+  /* v5 mensageiro */
+  .msg{max-width:86%;border-radius:18px 18px 18px 6px;padding:10px 13px}
+  .msg.mine{border-radius:18px 18px 6px 18px}
+  .msg .who{display:inline-flex;align-items:center;gap:7px}
+  .avatar{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;
+    font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  .msg[data-who="Thiago"] .avatar{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .msg[data-who="Muzi"] .avatar{background:linear-gradient(135deg,#06b6d4,#2f7bff)}
+  .msg[data-who="thIAguinho"] .avatar{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+  #composer .toolbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;flex-wrap:nowrap}
+  #composer .toolbar::-webkit-scrollbar{display:none}
+  #composer .toolbar button{white-space:nowrap;flex:0 0 auto}
+  #navBtns button{width:40px;height:40px;font-size:16px;opacity:.88}
+  #btnSend{border-radius:99px;padding:12px 20px}
+  #composer textarea{border-radius:22px;padding:13px 16px}
+  @media (max-width:640px){ .msg{max-width:92%} main{padding-bottom:160px} #navBtns{bottom:175px} }
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v4</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v5</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
 </header>
 <main>
@@ -134,7 +150,7 @@
 
 <div id="composer" class="hidden">
   <div class="inner">
-    <div class="row" style="margin-bottom:8px">
+    <div class="toolbar" style="margin-bottom:8px">
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
       <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
@@ -408,8 +424,8 @@ function startRoom(){
       const botoes = (pedido && me.role==="gestor" && !dec)
         ? `<div style="display:flex;gap:8px;margin-top:10px"><button data-auth="${m.id}" data-dec="AUTORIZADO">Autorizar</button><button class="ghost" data-auth="${m.id}" data-dec="RECUSADO">Recusar</button></div>` : "";
       const selo = (pedido && dec) ? `<div class="mut" style="margin-top:8px"><b>${dec==="AUTORIZADO"?"✅ Autorizado":"⛔ Recusado"} pelo Thiago</b></div>` : "";
-      return `<div class="msg ${m.uid===myUid?"mine":""}" ${pedido?'style="border-color:#f59e0b"':""}>
-         <span class="who">${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
+      return `<div class="msg ${m.uid===myUid?"mine":""}" data-who="${esc(m.name||"")}" ${pedido?'style="border-color:#f59e0b"':""}>
+         <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
          <div class="body">${renderBody(m.text||"")}</div>${botoes}${selo}
        </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
     document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=async()=>{
