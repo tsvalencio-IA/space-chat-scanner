@@ -36,6 +36,20 @@
   .member:last-child{border-bottom:0}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
   .dot.off{background:var(--warn)}
+  @media (max-width:640px){
+    main{padding:10px 8px 150px}
+    header{padding:10px 12px} header h1{font-size:17px}
+    .card{padding:12px;border-radius:12px}
+    .msg{max-width:100%;padding:9px 10px}
+    button{padding:11px 13px}
+    button.small{padding:9px 11px;font-size:14px}
+    #composer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+    #composer textarea{height:52px}
+    .row{gap:6px}
+    input,textarea{padding:11px}
+  }
+  #navBtns{position:fixed;right:12px;bottom:170px;z-index:6;display:flex;flex-direction:column;gap:8px}
+  #navBtns button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -110,11 +124,17 @@
   </div>
 </div>
 
+<div id="navBtns" class="hidden">
+  <button id="btnTop" title="Ir para o topo (Central)">⬆</button>
+  <button id="btnBottom" title="Ir para o final da conversa">⬇</button>
+</div>
 <button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar app Scanner</button>
 <script>
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('btnInstall').classList.remove('hidden');});
 document.getElementById('btnInstall').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('btnInstall').classList.add('hidden');};
+document.getElementById('btnTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+document.getElementById('btnBottom').onclick=()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="config.js"></script>
@@ -285,23 +305,23 @@ $("text").addEventListener("keydown",e=>{
 
 onAuthStateChanged(auth, user => {
   clearSubs(); roomStarted=false; me=null; myUid=user?user.uid:null;
-  show("login",!user); show("blocked",false); show("room",false); show("composer",false);
+  show("login",!user); show("blocked",false); show("room",false); show("composer",false); show("navBtns",false);
   if(!user) return;
   const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
     me = snap.val();
     if(!me){
-      show("room",false); show("composer",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("blocked",true);
       $("blockedTitle").textContent="Conta sem acesso à sala";
       $("blockedText").textContent="Esta conta não é uma das três contas da sala Scanner.";
       return;
     }
     if(me.active !== true){
-      show("room",false); show("composer",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("blocked",true);
       $("blockedTitle").textContent="Acesso pausado";
       $("blockedText").textContent=me.name+", seu acesso foi pausado pelo Thiago (gestor).";
       return;
     }
-    show("blocked",false); show("room",true); show("composer",true);
+    show("blocked",false); show("room",true); show("composer",true); show("navBtns",true);
     $("meName").textContent = me.name;
     $("meRole").textContent = me.role==="gestor" ? "· gestor" : "· assistente";
     startRoom();
