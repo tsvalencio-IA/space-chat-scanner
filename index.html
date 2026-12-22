@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scanner — Space Chat thIAguinho Soluções</title>
+<title>Centro thIAguinho Soluções Digitais</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b1220">
@@ -124,12 +124,13 @@
   #navBtns{bottom:250px}
   #btnInstall{display:none!important}
   body.tab-inicio #membersCard{display:block}
+  #chatBadge{display:none;background:#ef4444;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:800}
 </style>
 </head>
 <body>
 <header>
-  <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v12</b></p>
+  <h1>Centro thIAguinho</h1>
+  <p>Soluções Digitais · Central da parceria · <b>v13</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -202,6 +203,10 @@
         <button class="ghost small" data-tool="editar uma foto">📸 Foto</button>
         <button class="ghost small" data-tool="criar um avatar falante">🗣️ Avatar</button>
         <button class="ghost small" data-tool="trabalhar no scanner OBD">🔧 Scanner</button>
+        <button class="ghost small" data-tool="editar um vídeo (cortes, legenda, trilha)">✂️ Edição</button>
+        <button class="ghost small" data-tool="produzir um conteúdo completo">🎥 Produção</button>
+        <button class="ghost small" data-tool="programar/corrigir código">💻 Código</button>
+        <button class="ghost small" data-tool="criar uma cena de cinema">🎞️ Cinema</button>
       </div>
     </div>
     <div class="card" id="game">
@@ -246,7 +251,7 @@
       <span class="mut" id="sendErr"></span>
     </div>
     <div class="row">
-      <textarea id="text" class="grow" placeholder="Mensagem para a sala Scanner…" maxlength="4000"></textarea>
+      <textarea id="text" class="grow" placeholder="Mensagem para o Centro…" maxlength="4000"></textarea>
       <button id="btnSend">Enviar</button>
     </div>
   </div>
@@ -259,7 +264,7 @@
 <nav id="tabbar" class="hidden">
   <button data-tab="tab-inicio" class="on">🏠<br>Início</button>
   <button data-tab="tab-projetos">▦<br>Projetos</button>
-  <button data-tab="tab-chat">💬<br>Chat</button>
+  <button data-tab="tab-chat">💬 <span id="chatBadge">0</span><br>Chat</button>
   <button data-tab="tab-jogo">🎮<br>Jogo</button>
 </nav>
 <button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar app Scanner</button>
@@ -557,6 +562,11 @@ function startRoom(){
     const decisoes = {};
     list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
     const _sm=document.getElementById("statMsg"); if(_sm) _sm.textContent=list.length;
+    const _bd=document.getElementById("chatBadge");
+    if(_bd){ const novas=list.filter(m=>m.uid!==myUid && (m.ts||0)>(window._visto||0)).length;
+      const naChat=document.body.classList.contains("tab-chat");
+      if(naChat){ window._visto=Date.now(); _bd.style.display="none"; }
+      else if(novas>0){ _bd.textContent=novas; _bd.style.display="inline-block"; } }
     $("msgs").innerHTML = list.map(m=>{
       const pedido = (m.text||"").startsWith("[AUTORIZAR]");
       const dec = decisoes[m.id];
