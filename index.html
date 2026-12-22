@@ -114,7 +114,7 @@
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v9</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v10</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -179,6 +179,15 @@
         <a href="https://chatgpt.com" target="_blank"><button type="button" class="ghost">💚 Entrar no thIAguinho (ChatGPT)</button></a>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
       </div>
+    <p class="mut" style="margin-top:14px"><b>Ferramentas de criação</b> — toca e pede na sala:</p>
+      <div class="row" id="tools">
+        <button class="ghost small" data-tool="criar uma imagem">🖼️ Imagem</button>
+        <button class="ghost small" data-tool="criar um vídeo">🎬 Vídeo</button>
+        <button class="ghost small" data-tool="criar uma música">🎵 Música</button>
+        <button class="ghost small" data-tool="editar uma foto">📸 Foto</button>
+        <button class="ghost small" data-tool="criar um avatar falante">🗣️ Avatar</button>
+        <button class="ghost small" data-tool="trabalhar no scanner OBD">🔧 Scanner</button>
+      </div>
     </div>
     <div class="card" id="game">
       <strong>🎮 Jogo da Velha da parceria</strong>
@@ -216,7 +225,7 @@
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
       <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
       <button class="ghost small" id="btnFile" type="button">📎 Arquivo</button>
-      <input type="file" id="fileInput" class="hidden">
+      <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.txt,.pdf,.zip,.apk,.json,.md">
       <button class="ghost small" id="btnChatMax" type="button">🗖 Maximizar chat</button>
       <button class="ghost small" id="btnChatMin" type="button">🗕 Minimizar</button>
       <span class="mut" id="sendErr"></span>
@@ -249,6 +258,11 @@ document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem('scanner-layout',b.dataset.layout);}catch(e){}
 });
 try{ const l=localStorage.getItem('scanner-layout'); if(l) document.body.classList.add(l); }catch(e){}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+  const t=document.getElementById('text');
+  t.value='@Muzi @thIAguinho quero '+b.dataset.tool+': ';
+  t.focus(); scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+});
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
@@ -387,7 +401,8 @@ $("btnMic").onclick=()=>{
 };
 $("btnFile").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=async()=>{
-  const f=$("fileInput").files[0]; if(!f||!me) return;
+  const arquivos=[...$("fileInput").files]; if(!arquivos.length||!me) return;
+  for(const f of arquivos){
   $("sendErr").textContent="Preparando arquivo…";
   try{
     let url;
@@ -405,6 +420,7 @@ $("fileInput").onchange=async()=>{
     await set(push(ref(db, ROOM+"/messages")), {uid:myUid, name:me.name, text, ts:serverTimestamp(), mention:""});
     $("sendErr").textContent="";
   }catch(e){ $("sendErr").textContent="Não enviou o arquivo: "+(e.message==="grande"?"maior que 600 KB.":(e.code||e.message||"erro")); }
+  }
   $("fileInput").value="";
 };
 $("btnProjNew").onclick=()=>{ editingProj=null;
