@@ -63,12 +63,24 @@
     #composer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
     #navBtns{bottom:205px;right:10px} .row{gap:6px}
   }
+  body.light{--bg:#eef2fb;--card:#ffffff;--card2:#f4f7ff;--line:#c9d6f2;--txt:#12203c;--mut:#54678c;
+    background:radial-gradient(900px 500px at 85% -10%,rgba(123,77,255,.18),transparent 60%),
+               radial-gradient(800px 480px at -10% 0%,rgba(47,123,255,.20),transparent 55%),var(--bg)}
+  body.light header{background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(238,242,255,.96))}
+  body.light .msg{background:linear-gradient(180deg,#ffffff,#f2f6ff)}
+  body.light .msg.mine{background:linear-gradient(180deg,#dbe9ff,#cfe2ff)}
+  body.light input,body.light textarea{background:#fff}
+  body.light #composer{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(238,242,255,.98))}
+  body.light button.ghost{background:rgba(18,32,60,.04)}
+  #btnTheme{position:absolute;right:14px;top:14px}
+  header{position:sticky}
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada</p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v4</b></p>
+  <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
 </header>
 <main>
   <section id="login" class="card hidden">
@@ -148,6 +160,12 @@
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('btnInstall').classList.remove('hidden');});
 document.getElementById('btnInstall').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('btnInstall').classList.add('hidden');};
+const btnTheme=document.getElementById('btnTheme');
+function aplicaTema(claro){ document.body.classList.toggle('light',claro);
+  btnTheme.textContent=claro?'🌙 Tema escuro':'☀️ Tema claro';
+  try{localStorage.setItem('scanner-tema',claro?'claro':'escuro');}catch(e){} }
+btnTheme.onclick=()=>aplicaTema(!document.body.classList.contains('light'));
+try{ if(localStorage.getItem('scanner-tema')==='claro') aplicaTema(true); }catch(e){}
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
