@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scanner — Space Chat thIAguinho Soluções</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--line:#26334d;--txt:#eef3ff;--mut:#9fb0cc;--acc:#2f7bff;--ok:#2ecc71;--warn:#ffb020}
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
@@ -84,6 +88,13 @@
   </div>
 </div>
 
+<button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar app Scanner</button>
+<script>
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('btnInstall').classList.remove('hidden');});
+document.getElementById('btnInstall').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('btnInstall').classList.add('hidden');};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
 <script src="config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
