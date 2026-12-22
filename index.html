@@ -196,7 +196,7 @@ function startRoom(){
   });
   const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
   const offMsg = onValue(q, snap => {
-    const list=[]; snap.forEach(c=>list.push({id:c.key,...c.val()}));
+    const list=[]; snap.forEach(c=>{list.push({id:c.key,...c.val()});});
     $("msgs").innerHTML = list.map(m=>
       `<div class="msg ${m.uid===myUid?"mine":""}">
          <span class="who">${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
