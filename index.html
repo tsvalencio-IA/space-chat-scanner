@@ -79,6 +79,9 @@
     <div class="row" style="margin-bottom:8px">
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
+      <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
+      <button class="ghost small" id="btnFile" type="button">📎 Arquivo</button>
+      <input type="file" id="fileInput" class="hidden">
       <span class="mut" id="sendErr"></span>
     </div>
     <div class="row">
@@ -117,6 +120,12 @@ function fmt(ts){
 }
 function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 function renderBody(t){
+  const m = t.match(/^\[ARQUIVO:([^\]]+)\]\s*(data:[^\s]+)$/s);
+  if(m){
+    const nome=esc(m[1]), url=m[2];
+    if(url.startsWith("data:image/")) return `<div>📎 ${nome}</div><img src="${url}" style="max-width:100%;border-radius:10px;margin-top:6px">`;
+    return `📎 <a href="${url}" download="${nome}" style="color:#7db4ff">${nome} (baixar)</a>`;
+  }
   return esc(t).replace(/@(thIAguinho|Muzi)\b/g,'<span class="mention">@$1</span>');
 }
 function clearSubs(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
@@ -138,6 +147,41 @@ document.querySelectorAll("[data-mention]").forEach(b=>b.onclick=()=>{
   const t=$("text"); if(!t.value.includes(b.dataset.mention.trim())) t.value=b.dataset.mention+t.value; t.focus();
 });
 
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, ouvindo=false;
+$("btnMic").onclick=()=>{
+  if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome."; return; }
+  if(ouvindo){ rec.stop(); return; }
+  rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=true;
+  let base=$("text").value;
+  rec.onresult=e=>{ let f="",i=""; for(const r of e.results){ if(r.isFinal) f+=r[0].transcript; else i+=r[0].transcript; }
+    $("text").value=(base+" "+f+i).trim(); };
+  rec.onend=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; };
+  rec.onerror=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; $("sendErr").textContent="Não consegui ouvir. Permita o microfone."; };
+  ouvindo=true; $("btnMic").textContent="⏹ Parar"; rec.start();
+};
+$("btnFile").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async()=>{
+  const f=$("fileInput").files[0]; if(!f||!me) return;
+  $("sendErr").textContent="Preparando arquivo…";
+  try{
+    let url;
+    if(f.type.startsWith("image/")){
+      const bmp=await createImageBitmap(f);
+      const esc2=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+      const c=document.createElement("canvas"); c.width=Math.round(bmp.width*esc2); c.height=Math.round(bmp.height*esc2);
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      url=c.toDataURL("image/jpeg",0.72);
+    } else {
+      if(f.size>600000) throw new Error("grande");
+      url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
+    }
+    const text=`[ARQUIVO:${f.name}] ${url}`;
+    await set(push(ref(db, ROOM+"/messages")), {uid:myUid, name:me.name, text, ts:serverTimestamp(), mention:""});
+    $("sendErr").textContent="";
+  }catch(e){ $("sendErr").textContent="Não enviou o arquivo: "+(e.message==="grande"?"maior que 600 KB.":(e.code||e.message||"erro")); }
+  $("fileInput").value="";
+};
 $("btnSend").onclick = async () => {
   const text = $("text").value.trim();
   if(!text || !me) return;
