@@ -109,12 +109,23 @@
   .topnav::-webkit-scrollbar{display:none}
   .topnav a{white-space:nowrap;text-decoration:none}
   @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:25px}}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-around;
+    background:linear-gradient(180deg,rgba(13,22,40,.98),rgba(8,13,26,.99));border-top:1px solid var(--line);
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+  body.light #tabbar{background:rgba(255,255,255,.98)}
+  #tabbar button{background:transparent;box-shadow:none;color:var(--mut);font-size:12px;padding:6px 10px;border-radius:12px}
+  #tabbar button.on{color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  body.tab-inicio #central,body.tab-inicio #game,body.tab-inicio #msgs{display:none}
+  body.tab-projetos #console,body.tab-projetos #game,body.tab-projetos #msgs,body.tab-projetos .hero,body.tab-projetos .stats{display:none}
+  body.tab-chat #console,body.tab-chat #central,body.tab-chat #game,body.tab-chat .hero,body.tab-chat .stats,body.tab-chat #membersCard{display:none}
+  body.tab-jogo #console,body.tab-jogo #central,body.tab-jogo #msgs,body.tab-jogo .hero,body.tab-jogo .stats{display:none}
+  main{padding-bottom:230px}
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v10</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v11</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -241,6 +252,12 @@
   <button id="btnTop" title="Ir para o topo (Central)">⬆</button>
   <button id="btnBottom" title="Ir para o final da conversa">⬇</button>
 </div>
+<nav id="tabbar" class="hidden">
+  <button data-tab="tab-inicio" class="on">🏠<br>Início</button>
+  <button data-tab="tab-projetos">▦<br>Projetos</button>
+  <button data-tab="tab-chat">💬<br>Chat</button>
+  <button data-tab="tab-jogo">🎮<br>Jogo</button>
+</nav>
 <button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar app Scanner</button>
 <script>
 let deferredInstall=null;
@@ -263,6 +280,13 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
   t.value='@Muzi @thIAguinho quero '+b.dataset.tool+': ';
   t.focus(); scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 });
+document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
+  document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo');
+  document.body.classList.add(b.dataset.tab);
+  document.querySelectorAll('#tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  scrollTo({top:0,behavior:'smooth'});
+});
+document.body.classList.add('tab-inicio');
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
@@ -475,23 +499,23 @@ $("text").addEventListener("keydown",e=>{
 
 onAuthStateChanged(auth, user => {
   clearSubs(); roomStarted=false; me=null; myUid=user?user.uid:null;
-  show("login",!user); show("blocked",false); show("room",false); show("composer",false); show("navBtns",false);
+  show("login",!user); show("blocked",false); show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false);
   if(!user) return;
   const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
     me = snap.val();
     if(!me){
-      show("room",false); show("composer",false); show("navBtns",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
       $("blockedTitle").textContent="Conta sem acesso à sala";
       $("blockedText").textContent="Esta conta não é uma das três contas da sala Scanner.";
       return;
     }
     if(me.active !== true){
-      show("room",false); show("composer",false); show("navBtns",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
       $("blockedTitle").textContent="Acesso pausado";
       $("blockedText").textContent=me.name+", seu acesso foi pausado pelo Thiago (gestor).";
       return;
     }
-    show("blocked",false); show("room",true); show("composer",true); show("navBtns",true);
+    show("blocked",false); show("room",true); show("composer",true); show("navBtns",true); show("tabbar",true);
     $("meName").textContent = me.name;
     $("meRole").textContent = me.role==="gestor" ? "· gestor" : "· assistente";
     startRoom();
