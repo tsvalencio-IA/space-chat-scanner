@@ -208,11 +208,28 @@ function startRoom(){
   const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
   const offMsg = onValue(q, snap => {
     const list=[]; snap.forEach(c=>{list.push({id:c.key,...c.val()});});
-    $("msgs").innerHTML = list.map(m=>
-      `<div class="msg ${m.uid===myUid?"mine":""}">
+    const decisoes = {};
+    list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
+    $("msgs").innerHTML = list.map(m=>{
+      const pedido = (m.text||"").startsWith("[AUTORIZAR]");
+      const dec = decisoes[m.id];
+      const botoes = (pedido && me.role==="gestor" && !dec)
+        ? `<div style="display:flex;gap:8px;margin-top:10px"><button data-auth="${m.id}" data-dec="AUTORIZADO">Autorizar</button><button class="ghost" data-auth="${m.id}" data-dec="RECUSADO">Recusar</button></div>` : "";
+      const selo = (pedido && dec) ? `<div class="mut" style="margin-top:8px"><b>${dec==="AUTORIZADO"?"✅ Autorizado":"⛔ Recusado"} pelo Thiago</b></div>` : "";
+      return `<div class="msg ${m.uid===myUid?"mine":""}" ${pedido?'style="border-color:#f59e0b"':""}>
          <span class="who">${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
-         <div class="body">${renderBody(m.text||"")}</div>
-       </div>`).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
+         <div class="body">${renderBody(m.text||"")}</div>${botoes}${selo}
+       </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
+    document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      const alvo=list.find(x=>x.id===b.dataset.auth);
+      const quem=alvo?alvo.name:"";
+      const mention = quem==="thIAguinho" ? "thIAguinho" : (quem==="Muzi" ? "Muzi" : "");
+      try{ await set(push(ref(db, ROOM+"/messages")), {uid:myUid, name:me.name,
+        text:`[${b.dataset.dec}:${b.dataset.auth}] @${quem} ${b.dataset.dec==="AUTORIZADO"?"autorizado":"recusado"} pelo Thiago, só para este pedido.`,
+        ts:serverTimestamp(), mention}); }
+      catch(e){ alert("Não consegui registrar a decisão."); b.disabled=false; }
+    });
     window.scrollTo(0, document.body.scrollHeight);
   }, ()=>{ $("msgs").innerHTML='<p class="err">Sem permissão para ler o histórico.</p>'; });
   unsubs.push(offM, offMsg);
