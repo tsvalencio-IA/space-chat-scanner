@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scanner — Space Chat thIAguinho Soluções</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--line:#26334d;--txt:#eef3ff;--mut:#9fb0cc;--acc:#2f7bff;--ok:#2ecc71;--warn:#ffb020}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  header{position:sticky;top:0;background:rgba(11,18,32,.95);border-bottom:1px solid var(--line);padding:12px 16px;z-index:2}
+  header h1{font-size:18px;margin:0} header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+  main{max-width:760px;margin:0 auto;padding:14px 12px 110px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  input,textarea{width:100%;background:#0d1626;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:16px}
+  button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  button.small{padding:7px 10px;font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1} .mut{color:var(--mut);font-size:13px} .err{color:#ff7b7b;font-size:14px;min-height:18px}
+  #msgs{display:flex;flex-direction:column;gap:10px}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;max-width:92%}
+  .msg.mine{align-self:flex-end;border-color:#2f4d8f}
+  .msg .who{font-weight:700;font-size:13px} .msg .when{color:var(--mut);font-size:12px;margin-left:6px}
+  .msg .body{white-space:pre-wrap;word-break:break-word;margin-top:4px;line-height:1.45}
+  .mention{color:#7db4ff;font-weight:700}
+  #composer{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  #composer .inner{max-width:760px;margin:0 auto}
+  #composer textarea{resize:none;height:48px}
+  .hidden{display:none!important}
+  .member{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .member:last-child{border-bottom:0}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
+  .dot.off{background:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scanner</h1>
+  <p>Space Chat · thIAguinho Soluções · sala privada</p>
+</header>
+<main>
+  <section id="login" class="card hidden">
+    <strong>Entrar</strong>
+    <p class="mut">Só Thiago, thIAguinho e Muzi. Sem cadastro público: as contas são criadas pelo gestor.</p>
+    <label for="email">E-mail da conta</label>
+    <input id="email" type="email" autocomplete="username" inputmode="email">
+    <label for="pass">Senha</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <p class="err" id="loginErr"></p>
+    <button id="btnLogin" class="grow" style="width:100%">Entrar na sala Scanner</button>
+  </section>
+
+  <section id="blocked" class="card hidden">
+    <strong id="blockedTitle">Sem acesso</strong>
+    <p class="mut" id="blockedText"></p>
+    <button id="btnOut1" class="ghost">Sair</button>
+  </section>
+
+  <section id="room" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div class="grow"><strong id="meName"></strong> <span class="mut" id="meRole"></span></div>
+        <button id="btnOut2" class="ghost small">Sair</button>
+      </div>
+      <div id="members"></div>
+      <p class="mut">Chame <b>@thIAguinho</b> ou <b>@Muzi</b> — só o chamado responde. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
+    </div>
+    <div id="msgs" aria-live="polite"></div>
+  </section>
+</main>
+
+<div id="composer" class="hidden">
+  <div class="inner">
+    <div class="row" style="margin-bottom:8px">
+      <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
+      <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
+      <span class="mut" id="sendErr"></span>
+    </div>
+    <div class="row">
+      <textarea id="text" class="grow" placeholder="Mensagem para a sala Scanner…" maxlength="4000"></textarea>
+      <button id="btnSend">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, push, set, serverTimestamp, query, orderByChild, limitToLast }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const $ = id => document.getElementById(id);
+const show = (id,on=true)=>$(id).classList.toggle("hidden",!on);
+const app = initializeApp(window.FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const ROOM = "rooms/scanner";
+let me = null, myUid = null, unsubs = [];
+
+function fmt(ts){
+  if(!ts) return "";
+  return new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function renderBody(t){
+  return esc(t).replace(/@(thIAguinho|Muzi)\b/g,'<span class="mention">@$1</span>');
+}
+function clearSubs(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
+
+$("btnLogin").onclick = async () => {
+  $("loginErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch(e){ $("loginErr").textContent = "Não entrou. Confira e-mail e senha da sua conta."; }
+};
+$("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
+$("btnOut1").onclick = $("btnOut2").onclick = () => signOut(auth);
+
+document.querySelectorAll("[data-mention]").forEach(b=>b.onclick=()=>{
+  const t=$("text"); if(!t.value.includes(b.dataset.mention.trim())) t.value=b.dataset.mention+t.value; t.focus();
+});
+
+$("btnSend").onclick = async () => {
+  const text = $("text").value.trim();
+  if(!text || !me) return;
+  const mention = /@thIAguinho\b/.test(text) ? "thIAguinho" : (/@Muzi\b/.test(text) ? "Muzi" : "");
+  $("btnSend").disabled = true; $("sendErr").textContent="";
+  try{
+    await set(push(ref(db, ROOM+"/messages")), {
+      uid: myUid, name: me.name, text, ts: serverTimestamp(), mention
+    });
+    $("text").value="";
+  }catch(e){ $("sendErr").textContent = "Não enviou (sem acesso ou pausado)."; }
+  $("btnSend").disabled = false;
+};
+$("text").addEventListener("keydown",e=>{
+  if(e.key==="Enter" && !e.shiftKey){e.preventDefault();$("btnSend").click();}
+});
+
+onAuthStateChanged(auth, user => {
+  clearSubs(); roomStarted=false; me=null; myUid=user?user.uid:null;
+  show("login",!user); show("blocked",false); show("room",false); show("composer",false);
+  if(!user) return;
+  const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
+    me = snap.val();
+    if(!me){
+      show("room",false); show("composer",false); show("blocked",true);
+      $("blockedTitle").textContent="Conta sem acesso à sala";
+      $("blockedText").textContent="Esta conta não é uma das três contas da sala Scanner.";
+      return;
+    }
+    if(me.active !== true){
+      show("room",false); show("composer",false); show("blocked",true);
+      $("blockedTitle").textContent="Acesso pausado";
+      $("blockedText").textContent=me.name+", seu acesso foi pausado pelo Thiago (gestor).";
+      return;
+    }
+    show("blocked",false); show("room",true); show("composer",true);
+    $("meName").textContent = me.name;
+    $("meRole").textContent = me.role==="gestor" ? "· gestor" : "· assistente";
+    startRoom();
+  }, () => {
+    show("blocked",true);
+    $("blockedTitle").textContent="Sem acesso à sala";
+    $("blockedText").textContent="Não foi possível confirmar sua conta na sala Scanner.";
+  });
+  unsubs.push(off);
+});
+
+let roomStarted=false;
+function startRoom(){
+  if(roomStarted) return; roomStarted=true;
+  const offM = onValue(ref(db, ROOM+"/members"), snap => {
+    const members = snap.val()||{};
+    $("members").innerHTML = Object.entries(members)
+      .sort((a,b)=>(a[1].role==="gestor"?-1:1)-(b[1].role==="gestor"?-1:1))
+      .map(([uid,m])=>{
+        const btn = (me.role==="gestor" && uid!==myUid)
+          ? `<button class="ghost small" data-pause="${uid}" data-active="${m.active===true}">${m.active===true?"Pausar":"Reativar"}</button>` : "";
+        return `<div class="member"><span><span class="dot ${m.active===true?"":"off"}"></span><b>${esc(m.name)}</b>
+          <span class="mut">${m.role==="gestor"?"gestor":"assistente"}${m.active===true?"":" · pausado"}</span></span>${btn}</div>`;
+      }).join("");
+    document.querySelectorAll("[data-pause]").forEach(b=>b.onclick=async()=>{
+      const uid=b.dataset.pause, cur=b.dataset.active==="true";
+      const m=(snap.val()||{})[uid]; if(!m) return;
+      try{ await set(ref(db, ROOM+"/members/"+uid), {name:m.name, role:m.role, active:!cur}); }
+      catch(e){ alert("Não consegui alterar. Só o gestor pode pausar/reativar."); }
+    });
+  });
+  const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
+  const offMsg = onValue(q, snap => {
+    const list=[]; snap.forEach(c=>list.push({id:c.key,...c.val()}));
+    $("msgs").innerHTML = list.map(m=>
+      `<div class="msg ${m.uid===myUid?"mine":""}">
+         <span class="who">${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
+         <div class="body">${renderBody(m.text||"")}</div>
+       </div>`).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
+    window.scrollTo(0, document.body.scrollHeight);
+  }, ()=>{ $("msgs").innerHTML='<p class="err">Sem permissão para ler o histórico.</p>'; });
+  unsubs.push(offM, offMsg);
+}
+</script>
+</body>
+</html>
