@@ -87,7 +87,7 @@
 <script src="config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, push, set, serverTimestamp, query, orderByChild, limitToLast }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
@@ -110,10 +110,15 @@ function renderBody(t){
 }
 function clearSubs(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
 
+const setupMode = new URLSearchParams(location.search).has("criar");
+if(setupMode) $("btnLogin").textContent = "Criar conta da sala";
 $("btnLogin").onclick = async () => {
   $("loginErr").textContent = "";
-  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
-  catch(e){ $("loginErr").textContent = "Não entrou. Confira e-mail e senha da sua conta."; }
+  try {
+    if(setupMode) await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+    else await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+  }
+  catch(e){ $("loginErr").textContent = setupMode ? "Não criou. A conta pode já existir." : "Não entrou. Confira e-mail e senha da sua conta."; }
 };
 $("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
 $("btnOut1").onclick = $("btnOut2").onclick = () => signOut(auth);
