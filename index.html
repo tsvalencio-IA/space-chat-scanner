@@ -70,6 +70,25 @@
       <div id="members"></div>
       <p class="mut">Chame <b>@thIAguinho</b> ou <b>@Muzi</b> — só o chamado responde. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
     </div>
+    <div class="card" id="central">
+      <strong>🏢 Central thIAguinho Soluções Digitais</strong>
+      <p class="mut">Projetos, repositórios e sistemas — status, progresso e checklist. Thiago edita/exclui; assistentes atualizam o andamento.</p>
+      <div id="projects"></div>
+      <div id="projForm" class="hidden">
+        <label>Nome do projeto</label><input id="pName" placeholder="Ex.: OTThi World">
+        <label>Tipo</label><input id="pKind" placeholder="Jogo, scanner, oficina, adega, curso…">
+        <label>Link (repositório/sistema)</label><input id="pLink" placeholder="https://github.com/…">
+        <label>Status</label><input id="pStatus" placeholder="Em andamento, testando, pausado, pronto…">
+        <label>Progresso %</label><input id="pProg" type="number" min="0" max="100" value="0">
+        <label>Checklist (um item por linha)</label><textarea id="pCheck" rows="4" placeholder="Item 1&#10;Item 2"></textarea>
+        <div class="row" style="margin-top:10px"><button id="btnProjSave">Salvar projeto</button>
+        <button class="ghost" id="btnProjCancel">Cancelar</button></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost small" id="btnProjNew">➕ Novo projeto</button>
+        <button class="ghost small hidden" id="btnProjSeed">Carregar projetos iniciais</button>
+      </div>
+    </div>
     <div id="msgs" aria-live="polite"></div>
   </section>
 </main>
@@ -128,6 +147,42 @@ function renderBody(t){
   }
   return esc(t).replace(/@(thIAguinho|Muzi)\b/g,'<span class="mention">@$1</span>');
 }
+let editingProj=null, projectsCache={};
+function renderProjects(){
+  const list=Object.entries(projectsCache).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
+  $("btnProjSeed").classList.toggle("hidden", !(me && me.role==="gestor" && list.length===0));
+  $("projects").innerHTML=list.map(([id,pr])=>{
+    const check=(pr.checklist||[]).map((c,i)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:4px 0">
+      <input type="checkbox" data-check="${id}:${i}" ${c.done?"checked":""} style="width:auto">
+      <span style="${c.done?"text-decoration:line-through;color:var(--mut)":""}">${esc(c.t)}</span></label>`).join("");
+    const link=pr.link?`<a href="${esc(pr.link)}" target="_blank" style="color:#7db4ff">${esc(pr.link)}</a>`:"";
+    const btns=(me&&me.role==="gestor")?`<button class="ghost small" data-pedit="${id}">Editar</button>
+      <button class="ghost small" data-pdel="${id}">Excluir</button>`:"";
+    return `<div class="card" style="margin:10px 0">
+      <div class="row"><b class="grow">${esc(pr.name||"")}</b><span class="mut">${esc(pr.kind||"")}</span>${btns}</div>
+      <div class="mut">${esc(pr.status||"")} · ${pr.progress||0}% ${pr.updatedBy?"· por "+esc(pr.updatedBy):""}</div>
+      <div style="background:#0d1626;border-radius:99px;height:8px;margin:8px 0"><div style="background:var(--acc);height:8px;border-radius:99px;width:${Math.min(100,Math.max(0,pr.progress||0))}%"></div></div>
+      <div class="mut">${link}</div>${check}</div>`;
+  }).join("")||'<p class="mut">Nenhum projeto ainda.</p>';
+  document.querySelectorAll("[data-check]").forEach(cb=>cb.onchange=async()=>{
+    const [id,i]=cb.dataset.check.split(":"); const pr=JSON.parse(JSON.stringify(projectsCache[id]));
+    pr.checklist[i].done=cb.checked; pr.updatedBy=me.name;
+    const done=pr.checklist.filter(c=>c.done).length;
+    if(pr.checklist.length) pr.progress=Math.round(done/pr.checklist.length*100);
+    try{ await set(ref(db, ROOM+"/projects/"+id), pr); }catch(e){ alert("Não salvou o checklist."); }
+  });
+  document.querySelectorAll("[data-pedit]").forEach(b=>b.onclick=()=>{
+    const pr=projectsCache[b.dataset.pedit]; editingProj=b.dataset.pedit;
+    $("pName").value=pr.name||""; $("pKind").value=pr.kind||""; $("pLink").value=pr.link||"";
+    $("pStatus").value=pr.status||""; $("pProg").value=pr.progress||0;
+    $("pCheck").value=(pr.checklist||[]).map(c=>c.t).join("\n");
+    show("projForm",true); $("pName").focus();
+  });
+  document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Excluir este projeto da Central?")) return;
+    try{ await set(ref(db, ROOM+"/projects/"+b.dataset.pdel), null); }catch(e){ alert("Não excluiu."); }
+  });
+}
 function clearSubs(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
 
 const setupMode = new URLSearchParams(location.search).has("criar");
@@ -181,6 +236,35 @@ $("fileInput").onchange=async()=>{
     $("sendErr").textContent="";
   }catch(e){ $("sendErr").textContent="Não enviou o arquivo: "+(e.message==="grande"?"maior que 600 KB.":(e.code||e.message||"erro")); }
   $("fileInput").value="";
+};
+$("btnProjNew").onclick=()=>{ editingProj=null;
+  ["pName","pKind","pLink","pStatus","pCheck"].forEach(i=>$(i).value=""); $("pProg").value=0;
+  show("projForm",true); $("pName").focus(); };
+$("btnProjCancel").onclick=()=>show("projForm",false);
+$("btnProjSave").onclick=async()=>{
+  const name=$("pName").value.trim(); if(!name||!me) return;
+  const old=editingProj?projectsCache[editingProj]:null;
+  const linhas=$("pCheck").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const checklist=linhas.map(t=>{ const a=old&&(old.checklist||[]).find(c=>c.t===t); return {t, done:!!(a&&a.done)}; });
+  const pr={name, kind:$("pKind").value.trim(), link:$("pLink").value.trim(),
+    status:$("pStatus").value.trim(), progress:Math.min(100,Math.max(0,parseInt($("pProg").value)||0)),
+    checklist, updatedBy:me.name};
+  try{
+    if(editingProj) await set(ref(db, ROOM+"/projects/"+editingProj), pr);
+    else await set(push(ref(db, ROOM+"/projects")), pr);
+    show("projForm",false); editingProj=null;
+  }catch(e){ alert("Não salvou o projeto: "+(e.code||e.message)); }
+};
+$("btnProjSeed").onclick=async()=>{
+  const seed=[
+    {name:"OTThi World",kind:"Jogo educacional",link:"",status:"Testando no celular",progress:60,checklist:[{t:"Rodar 30 FPS no aparelho do Thiago",done:false},{t:"Tarefas/desafios desbloqueiam itens e tempo",done:false},{t:"Controle de pais e escola",done:false}]},
+    {name:"Scanner OBD-II ELM327",kind:"Scanner",link:"",status:"v0.9.4 instalada, falta leitura real",progress:70,checklist:[{t:"Teste físico no Palio",done:false},{t:"Comparar com Car Scanner",done:false},{t:"Registrar DTCs e dados ao vivo",done:false}]},
+    {name:"Oficina Valêncio",kind:"Sistema de oficina",link:"",status:"Piloto controlado assistido",progress:80,checklist:[{t:"Corrigir OS da Strada no oficial",done:false},{t:"Operador 101 com autorização por ação",done:false},{t:"Provas físicas: celular e PDF impresso",done:false}]},
+    {name:"Adega",kind:"Projeto",link:"",status:"A detalhar",progress:10,checklist:[{t:"Definir escopo com o Thiago",done:false}]},
+    {name:"Receitas de Festa (Kiwify)",kind:"Produto digital",link:"",status:"Virada aprovada para 26/12",progress:90,checklist:[{t:"Preparar troca Natal para Festa",done:true},{t:"Thiago confirma antes de trocar",done:false}]},
+    {name:"Space Chat Scanner",kind:"Central da parceria",link:"https://tsvalencio-ia.github.io/space-chat-scanner/",status:"Sala funcionando, virando Central",progress:85,checklist:[{t:"Cartão de autorização",done:true},{t:"Microfone e arquivos",done:true},{t:"Central de projetos",done:false}]}
+  ];
+  for(const pr of seed){ pr.updatedBy=me.name; await set(push(ref(db, ROOM+"/projects")), pr); }
 };
 $("btnSend").onclick = async () => {
   const text = $("text").value.trim();
@@ -276,7 +360,9 @@ function startRoom(){
     });
     window.scrollTo(0, document.body.scrollHeight);
   }, ()=>{ $("msgs").innerHTML='<p class="err">Sem permissão para ler o histórico.</p>'; });
-  unsubs.push(offM, offMsg);
+  const offP = onValue(ref(db, ROOM+"/projects"), snap=>{ projectsCache=snap.val()||{}; renderProjects(); },
+    ()=>{ $("projects").innerHTML='<p class="err">Sem permissão para ler a Central.</p>'; });
+  unsubs.push(offM, offMsg, offP);
 }
 </script>
 </body>
