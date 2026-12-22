@@ -96,12 +96,25 @@
   .delBtn{float:right;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:2px 6px;font-size:14px}
   #board{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:12px 0}
   #board button{height:64px;font-size:28px;border-radius:14px}
+  .hero{border-radius:20px;padding:22px;color:#fff;margin:14px 0;
+    background:radial-gradient(500px 260px at 90% 0%,rgba(74,222,128,.45),transparent 60%),
+               linear-gradient(120deg,#052e22,#064e3b 55%,#065f46);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .hero h2{margin:6px 0;font-size:30px;line-height:1.12}
+  .hero p{color:#bbf7d0;margin:0 0 14px}
+  .badge{display:inline-block;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:3px 10px;font-size:11px;letter-spacing:1px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .stat{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left}
+  .stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:12px}
+  .topnav{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{white-space:nowrap;text-decoration:none}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:25px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v8</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v9</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -136,6 +149,27 @@
       </div>
       <div id="members"></div>
       <p class="mut">Chame <b>@thIAguinho</b> ou <b>@Muzi</b> — só o chamado responde. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
+    </div>
+    <nav class="topnav">
+      <a href="#topo"><button class="ghost small" type="button">🏠 Início</button></a>
+      <a href="#central"><button class="ghost small" type="button">▦ Projetos</button></a>
+      <a href="#msgs"><button class="ghost small" type="button">💬 Conversas</button></a>
+      <a href="#game"><button class="ghost small" type="button">🎮 Jogo</button></a>
+    </nav>
+    <section class="hero" id="topo">
+      <span class="badge">THIAGO · GESTOR</span>
+      <h2>Uma equipe.<br>Muitos projetos.</h2>
+      <p>Ideias, decisões e entregas no mesmo lugar. Você continua no comando.</p>
+      <div class="row">
+        <a href="#msgs"><button type="button" style="background:#4ade80;color:#052e22;box-shadow:none">Abrir conversa</button></a>
+        <a href="#central"><button type="button" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.5)">Explorar projetos</button></a>
+      </div>
+    </section>
+    <div class="stats">
+      <div class="stat"><b id="statProj">–</b><span>Projetos e cartões</span></div>
+      <div class="stat"><b>3</b><span>Participantes</span></div>
+      <div class="stat"><b id="statMsg">–</b><span>Mensagens na sala</span></div>
+      <div class="stat"><b id="statCheck">–</b><span>Itens de checklist feitos</span></div>
     </div>
     <div class="card" id="console">
       <strong>🖥️ Console da parceria</strong>
@@ -262,6 +296,10 @@ function renderBody(t){
 }
 let editingProj=null, projectsCache={};
 function renderProjects(){
+  const _pr=Object.values(projectsCache);
+  const _sp=document.getElementById("statProj"); if(_sp) _sp.textContent=_pr.length;
+  const _sc=document.getElementById("statCheck");
+  if(_sc) _sc.textContent=_pr.reduce((a,pr)=>a+(pr.checklist||[]).filter(c=>c.done).length,0);
   const list=Object.entries(projectsCache).sort((a,b)=>(a[1].name||"").localeCompare(b[1].name||""));
   $("btnProjSeed").classList.toggle("hidden", !(me && me.role==="gestor" && list.length===0));
   $("projects").innerHTML=list.map(([id,pr])=>{
@@ -474,6 +512,7 @@ function startRoom(){
     const list=[]; snap.forEach(c=>{list.push({id:c.key,...c.val()});});
     const decisoes = {};
     list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
+    const _sm=document.getElementById("statMsg"); if(_sm) _sm.textContent=list.length;
     $("msgs").innerHTML = list.map(m=>{
       const pedido = (m.text||"").startsWith("[AUTORIZAR]");
       const dec = decisoes[m.id];
