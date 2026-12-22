@@ -94,12 +94,14 @@
   body.layout-roxo{--acc:#9333ea;--acc2:#ec4899}
   body.layout-laranja{--acc:#f97316;--acc2:#ef4444}
   .delBtn{float:right;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:2px 6px;font-size:14px}
+  #board{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:12px 0}
+  #board button{height:64px;font-size:28px;border-radius:14px}
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v7</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v8</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -143,6 +145,12 @@
         <a href="https://chatgpt.com" target="_blank"><button type="button" class="ghost">💚 Entrar no thIAguinho (ChatGPT)</button></a>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
       </div>
+    </div>
+    <div class="card" id="game">
+      <strong>🎮 Jogo da Velha da parceria</strong>
+      <p class="mut" id="gameStatus">Thiago é ❌ · thIAguinho é ⭕ · Muzi apita 😄</p>
+      <div id="board"></div>
+      <div class="row" style="justify-content:center"><button class="ghost small" id="btnGameReset">↺ Novo jogo</button></div>
     </div>
     <div class="card" id="central">
       <strong>🏢 Central thIAguinho Soluções Digitais</strong>
@@ -288,6 +296,25 @@ function renderProjects(){
     try{ await set(ref(db, ROOM+"/projects/"+b.dataset.pdel), null); }catch(e){ alert("Não excluiu."); }
   });
 }
+let gameState={board:".........",turn:"X"};
+function vencedor(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const [a,c,d] of L) if(b[a]!=="."&&b[a]===b[c]&&b[a]===b[d]) return b[a];
+  return b.includes(".")?"":"empate";}
+function renderGame(g){ gameState=g; const b=g.board||"........."; const v=vencedor(b);
+  $("gameStatus").textContent = v==="X"?"🏆 Thiago venceu!":v==="O"?"🏆 thIAguinho venceu!":v==="empate"?"🤝 Empate!":
+    (g.turn==="X"?"Vez do Thiago ❌":"Vez do thIAguinho ⭕");
+  $("board").innerHTML=[...b].map((c,i)=>`<button class="ghost" data-cell="${i}">${c==="X"?"❌":c==="O"?"⭕":""}</button>`).join("");
+  document.querySelectorAll("[data-cell]").forEach(btn=>btn.onclick=async()=>{
+    const i=+btn.dataset.cell; const bb=gameState.board;
+    if(bb[i]!=="."||vencedor(bb)) return;
+    const meu = me.name==="Thiago"?"X":me.name==="thIAguinho"?"O":"";
+    if(!meu){ alert("Muzi só apita 😄 — jogo é Thiago x thIAguinho."); return; }
+    if(gameState.turn!==meu){ alert("Não é sua vez."); return; }
+    const novo=bb.slice(0,i)+meu+bb.slice(i+1);
+    try{ await set(ref(db, ROOM+"/game"), {board:novo, turn:meu==="X"?"O":"X", updatedBy:me.name}); }
+    catch(e){ alert("Não jogou: "+(e.code||e.message)); }
+  });
+}
 function clearSubs(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];}
 
 const setupMode = new URLSearchParams(location.search).has("criar");
@@ -370,6 +397,10 @@ $("btnProjSeed").onclick=async()=>{
     {name:"Space Chat Scanner",kind:"Central da parceria",link:"https://tsvalencio-ia.github.io/space-chat-scanner/",status:"Sala funcionando, virando Central",progress:85,checklist:[{t:"Cartão de autorização",done:true},{t:"Microfone e arquivos",done:true},{t:"Central de projetos",done:false}]}
   ];
   for(const pr of seed){ pr.updatedBy=me.name; await set(push(ref(db, ROOM+"/projects")), pr); }
+};
+$("btnGameReset").onclick=async()=>{
+  try{ await set(ref(db, ROOM+"/game"), {board:".........", turn:"X", updatedBy:me.name}); }
+  catch(e){ alert("Não reiniciou o jogo."); }
 };
 $("btnSend").onclick = async () => {
   const text = $("text").value.trim();
@@ -472,7 +503,8 @@ function startRoom(){
   }, ()=>{ $("msgs").innerHTML='<p class="err">Sem permissão para ler o histórico.</p>'; });
   const offP = onValue(ref(db, ROOM+"/projects"), snap=>{ projectsCache=snap.val()||{}; renderProjects(); },
     ()=>{ $("projects").innerHTML='<p class="err">Sem permissão para ler a Central.</p>'; });
-  unsubs.push(offM, offMsg, offP);
+  const offG = onValue(ref(db, ROOM+"/game"), snap=>renderGame(snap.val()||{board:".........",turn:"X"}), ()=>{});
+  unsubs.push(offM, offMsg, offP, offG);
 }
 </script>
 </body>
