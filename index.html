@@ -90,13 +90,23 @@
   #btnSend{border-radius:99px;padding:12px 20px}
   #composer textarea{border-radius:22px;padding:13px 16px}
   @media (max-width:640px){ .msg{max-width:92%} main{padding-bottom:160px} #navBtns{bottom:175px} }
+  body.layout-verde{--acc:#16a34a;--acc2:#0ea5e9}
+  body.layout-roxo{--acc:#9333ea;--acc2:#ec4899}
+  body.layout-laranja{--acc:#f97316;--acc2:#ef4444}
+  .delBtn{float:right;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:2px 6px;font-size:14px}
 </style>
 </head>
 <body>
 <header>
   <h1>Scanner</h1>
-  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v5</b></p>
+  <p>Space Chat · thIAguinho Soluções · sala privada · <b>v6</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
+  <div class="row" style="margin-top:8px">
+    <button class="ghost small" data-layout="">🔵 Azul</button>
+    <button class="ghost small" data-layout="layout-verde">🟢 Verde</button>
+    <button class="ghost small" data-layout="layout-roxo">🟣 Roxo</button>
+    <button class="ghost small" data-layout="layout-laranja">🟠 Laranja</button>
+  </div>
 </header>
 <main>
   <section id="login" class="card hidden">
@@ -182,6 +192,12 @@ function aplicaTema(claro){ document.body.classList.toggle('light',claro);
   try{localStorage.setItem('scanner-tema',claro?'claro':'escuro');}catch(e){} }
 btnTheme.onclick=()=>aplicaTema(!document.body.classList.contains('light'));
 try{ if(localStorage.getItem('scanner-tema')==='claro') aplicaTema(true); }catch(e){}
+document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{
+  document.body.classList.remove('layout-verde','layout-roxo','layout-laranja');
+  if(b.dataset.layout) document.body.classList.add(b.dataset.layout);
+  try{localStorage.setItem('scanner-layout',b.dataset.layout);}catch(e){}
+});
+try{ const l=localStorage.getItem('scanner-layout'); if(l) document.body.classList.add(l); }catch(e){}
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
@@ -425,9 +441,14 @@ function startRoom(){
         ? `<div style="display:flex;gap:8px;margin-top:10px"><button data-auth="${m.id}" data-dec="AUTORIZADO">Autorizar</button><button class="ghost" data-auth="${m.id}" data-dec="RECUSADO">Recusar</button></div>` : "";
       const selo = (pedido && dec) ? `<div class="mut" style="margin-top:8px"><b>${dec==="AUTORIZADO"?"✅ Autorizado":"⛔ Recusado"} pelo Thiago</b></div>` : "";
       return `<div class="msg ${m.uid===myUid?"mine":""}" data-who="${esc(m.name||"")}" ${pedido?'style="border-color:#f59e0b"':""}>
-         <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
+         <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>${me.role==="gestor"?`<button class="delBtn" data-del="${m.id}" title="Apagar mensagem (só Thiago)">🗑</button>`:""}
          <div class="body">${renderBody(m.text||"")}</div>${botoes}${selo}
        </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("Apagar esta mensagem da sala?")) return;
+      try{ await set(ref(db, ROOM+"/messages/"+b.dataset.del), null); }
+      catch(e){ alert("Não apagou: "+(e.code||e.message)); }
+    });
     document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=async()=>{
       b.disabled=true;
       const alvo=list.find(x=>x.id===b.dataset.auth);
