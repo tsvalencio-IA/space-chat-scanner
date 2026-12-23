@@ -188,7 +188,7 @@
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v21</b> · candidata p/ teste no celular</p>
+  <p>Soluções Digitais · Central da parceria · <b>v22</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -625,7 +625,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 // v21: 1 toque fala, pausa (ou 2o toque no botao grande) envia.
 // Causa do v20: continuous=true nunca encerrava sozinho no Android e o
 // "Parar" ficava escondido no Mais; focus() abria o teclado por cima.
-let rec=null, ouvindo=false, callBothMode=false, micFinal="", micBase="", micError="", micTimer=null;
+let rec=null, ouvindo=false, callBothMode=false, micFinal="", micHeard="", micBase="", micError="", micTimer=null;
 function spokenText(){return $("text").value.replace(/@Muzi/g,"").replace(/@thIAguinho/g,"").trim();}
 function paintMic(){
   document.querySelectorAll("[data-call-both]").forEach(b=>{
@@ -636,26 +636,34 @@ function paintMic(){
 function finishMic(send){
   clearTimeout(micTimer); ouvindo=false; paintMic();
   const both=callBothMode; callBothMode=false;
-  if(send && spokenText()){ $("sendErr").textContent="Enviando pros dois…"; $("btnSend").click(); }
-  else if(send){ $("sendErr").textContent="Não ouvi nada. Toque em Chamar os dois e fala de novo."; }
+  // v22: só envia o que foi ouvido NESTA gravação. Rascunho antigo sozinho
+  // (erro/no-speech/sem fala) nunca é enviado por acidente.
+  if(send && micHeard.trim()){
+    if(both){ const rest=$("text").value.replace(/@Muzi\b/g,"").replace(/@thIAguinho\b/g,"").trim();
+      $("text").value="@Muzi @thIAguinho "+rest; }
+    $("sendErr").textContent="Enviando pros dois…"; $("btnSend").click(); }
+  else if(send){ $("text").value=micBase;
+    $("sendErr").textContent="Não ouvi nada. Toque em Chamar os dois e fala de novo."; }
 }
 function startMic(both){
   if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome e digite aqui."; $("text").focus(); return; }
   if(ouvindo){ try{rec.stop();}catch(e){finishMic(true);} return; } // 2o toque: para e envia
   voz.interruptForUser(); // Thiago falando: ninguém lê por cima
-  callBothMode=!!both; micError=""; micFinal=""; micBase=$("text").value.trim();
+  callBothMode=!!both; micError=""; micFinal=""; micHeard=""; micBase=$("text").value.trim();
   rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
   rec.onresult=e=>{ let interim=""; micFinal="";
     for(const r of e.results){ if(r.isFinal) micFinal+=r[0].transcript; else interim+=r[0].transcript; }
-    const heard=(micFinal+" "+interim).trim();
+    const heard=(micFinal+" "+interim).trim(); micHeard=heard;
     $("text").value=(micBase+" "+heard).trim();
     $("sendErr").textContent="🔴 Ouvindo: "+(heard||"fala agora…");
     if(micFinal.trim()){ clearTimeout(micTimer); micTimer=setTimeout(()=>{try{rec.stop();}catch(e){}},700); } };
   rec.onerror=e=>{ micError=(e&&e.error)||"erro"; };
   rec.onend=()=>{
-    if(micError==="not-allowed"||micError==="service-not-allowed"){
-      finishMic(false);
-      $("sendErr").textContent="Microfone bloqueado. Toque no cadeado do Chrome e permita o microfone, depois toque em Chamar os dois.";
+    if(micError){ // v22: qualquer erro do mic = não envia (rascunho fica intacto)
+      const err=micError; finishMic(false); $("text").value=micBase;
+      $("sendErr").textContent=(err==="not-allowed"||err==="service-not-allowed")
+        ? "Microfone bloqueado. Toque no cadeado do Chrome e permita o microfone, depois toque em Chamar os dois."
+        : "Não ouvi nada. Toque em Chamar os dois e fala de novo.";
       return; }
     finishMic(callBothMode||autoSendVoice); };
   ouvindo=true; paintMic();
@@ -777,7 +785,7 @@ $("btnSend").onclick = async () => {
   $("sendErr").textContent="";renderAttachments();
   try{
     if(text){
-      const mention=/@thIAguinho\b/.test(text)?"thIAguinho":(/@Muzi\b/.test(text)?"Muzi":"");
+      const mm=text.match(/@(Muzi|thIAguinho)\b/); const mention=mm?mm[1]:""; // os dois vão no texto; campo guarda a 1ª menção (regra do banco)
       await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention});
       if(stillAllowed())$("text").value="";
     }
@@ -812,8 +820,9 @@ document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
   document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
   if(ouvindo){ startMic(true); return; } // 2o toque no botao grande: para e envia
   const t=$("text");
-  if(!t.value.includes("@Muzi")) t.value="@Muzi @thIAguinho "+t.value;
-  else if(!t.value.includes("@thIAguinho")) t.value=t.value.replace("@Muzi","@Muzi @thIAguinho");
+  // v22: os dois sempre, uma vez cada, no começo — sem duplicar nem faltar.
+  t.value="@Muzi @thIAguinho "+t.value.replace(/@Muzi\b/g,"").replace(/@thIAguinho\b/g,"").trim();
+  voz.enable(); // v22: chamar os dois também liga a leitura em voz alta das respostas
   if(!autoSendVoice){autoSendVoice=true;try{localStorage.setItem("centro:auto-send-voice","1");}catch(e){}paintAutoSend();}
   // v21: SEM t.focus() — teclado abria por cima do compositor no celular.
   startMic(true);

@@ -46,11 +46,15 @@ export function createLocalVoiceMode({controls,messagesRoot,getUid,isAssistantVo
     const m=cache.get(id);if(!allowed(m))return;
     cancelQueue();queue.push({id});pump(); // comando deliberado; não liga voz automática
   }
+  function enable(){
+    if(enabled)return true;
+    if(!canUse()||!getUid()){setStatus("Entre na sua conta para usar a voz.");return false;}
+    if(!localVoice()){setStatus("Aparelho sem voz pt-BR local compatível. Instale uma voz offline nas configurações do sistema.");return false;}
+    enabled=true;setStatus("Voz ligada. Somente respostas novas dos assistentes; nada do histórico.");ui();return true;
+  }
   const toggle=b("🔊 Ligar voz",()=>{
     if(enabled){disable();return;}
-    if(!canUse()||!getUid()){setStatus("Entre na sua conta para usar a voz.");return;}
-    if(!localVoice()){setStatus("Aparelho sem voz pt-BR local compatível. Instale uma voz offline nas configurações do sistema.");return;}
-    enabled=true;setStatus("Voz ligada. Somente respostas novas dos assistentes; nada do histórico.");ui();
+    enable();
   }),stop=b("⏹ Parar",()=>disable("Leitura interrompida; voz automática desligada."));
   wrap.append(toggle,stop,status);controls.append(wrap);ui();
   function decorate(){
@@ -79,5 +83,5 @@ export function createLocalVoiceMode({controls,messagesRoot,getUid,isAssistantVo
   d.addEventListener?.("visibilitychange",visibility);synth?.addEventListener?.("voiceschanged",voicesChanged);
   // Thiago falando/gravando: para a leitura na hora e descarta a fila, sem desligar o modo voz.
   function interruptForUser(){if(active||queue.length){cancelQueue();setStatus("Leitura pausada enquanto você fala.");}ui();}
-  return {update,reset,stop:disable,listen:manual,decorate,interruptForUser,isEnabled:()=>enabled,destroy(){reset();d.removeEventListener?.("visibilitychange",visibility);synth?.removeEventListener?.("voiceschanged",voicesChanged);wrap.remove();}};
+  return {update,reset,stop:disable,listen:manual,decorate,interruptForUser,enable,isEnabled:()=>enabled,destroy(){reset();d.removeEventListener?.("visibilitychange",visibility);synth?.removeEventListener?.("voiceschanged",voicesChanged);wrap.remove();}};
 }
