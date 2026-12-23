@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; font-src data:">
+<title>Editor de código • Centro thIAguinho Soluções Digitais</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f3;--panel:#fff;--panel2:#f8faf8;--edge:#dfe8e1;--text:#16291e;--muted:#65796b;--primary:#087746;--accent:#dbf3e3;--editor:#142c24;--code:#e5f9ea;--line:#719586;--shadow:0 14px 34px #092a1511;--warn:#9b5b02}
+html[data-dark="true"]{color-scheme:dark;--bg:#101b16;--panel:#17281e;--panel2:#1d3025;--edge:#30483a;--text:#e8f5ec;--muted:#acc5b4;--primary:#39cd82;--accent:#173f2a;--editor:#0c1c14;--code:#e5f9ea;--line:#719586;--shadow:0 14px 34px #0003;--warn:#f1b75d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--edge);background:var(--panel);padding:10px 14px;border-radius:12px;font-weight:650;transition:background .15s}button:hover{background:var(--accent)}button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}button.primary{background:#087746;color:white;border-color:#087746}button.primary:hover{background:#065d37}button:disabled{opacity:.55;cursor:not-allowed}.wrap{max-width:1460px;margin:auto;padding:20px 24px max(20px,env(safe-area-inset-bottom))}.head{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}.brand{display:flex;gap:12px;align-items:center}.mark{display:grid;place-items:center;width:50px;height:50px;flex:none;background:#087746;color:white;border-radius:15px;font-family:monospace;font-size:25px;font-weight:800}.eyebrow{text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:800;color:var(--primary)}h1{margin:3px 0 0;font-size:clamp(18px,3.1vw,28px);line-height:1.13}.sub{color:var(--muted);margin:5px 0 0;line-height:1.5}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.controls button{flex:none}.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);min-width:0;overflow:hidden}.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--edge);flex-wrap:wrap}.card-top strong{font-size:16px}.badge{font-size:11px;font-weight:700;background:var(--accent);color:var(--primary);padding:5px 8px;border-radius:8px;white-space:nowrap}.tabs{display:flex;gap:4px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--edge)}.tabs button{flex:1;min-width:0;font-family:monospace;font-size:14px}.tabs button[aria-selected="true"]{background:var(--accent);color:var(--primary);border-color:var(--primary)}.editorbox{display:flex;min-height:390px;background:var(--editor);position:relative}.nums{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.6;white-space:pre;text-align:right;padding:14px 12px;color:var(--line);overflow:hidden;user-select:none;font-size:14px;align-self:stretch;height:390px;flex:none;min-width:40px}textarea.code{background:transparent;color:var(--code);border:0;padding:14px 14px 14px 3px;outline:none!important;resize:none;white-space:pre;overflow:auto;line-height:1.6;tab-size:2;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;min-width:0;flex:1;min-height:390px;height:390px}.foot{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 14px;color:var(--muted);font-size:12px}.preview-panel{display:flex;flex-direction:column}.view{display:flex;justify-content:center;background:var(--panel2);padding:12px;min-height:400px;overflow:hidden}.view iframe{min-width:0;width:100%;height:400px;background:#fff;border:1px solid var(--edge);border-radius:10px;transition:max-width .15s}.view[data-mode="mobile"] iframe{max-width:390px}.select{min-height:40px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:6px 12px}.log{font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.5;max-height:112px;min-height:65px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:10px 14px;background:var(--panel2);border-top:1px solid var(--edge);color:var(--muted)}.log .error{color:var(--warn)}.details{font-size:12px;color:var(--muted);padding:12px 0;line-height:1.55}.details strong{color:var(--text)}.export{margin-top:16px}.export-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 16px}.export-grid button{text-align:left;min-height:60px}.status{padding:10px 14px;background:var(--accent);border-radius:10px;display:none;font-size:13px;color:var(--text);margin-bottom:10px}.status.active{display:block}.status.error{border:1px solid var(--warn)}.file-input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+@media(max-width:800px){.wrap{padding:14px 12px max(14px,env(safe-area-inset-bottom))}.grid{grid-template-columns:minmax(0,1fr)}.head{align-items:flex-start}.mark{width:42px;height:42px;border-radius:12px;font-size:20px}.head>button{padding:7px 10px;min-width:44px}.controls button{flex:1 1 125px}.editorbox{min-height:300px}.nums,textarea.code{height:300px;min-height:300px}.view iframe{height:340px}.view{min-height:364px}.export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sub{font-size:12px}.card-top{padding:12px}.tabs{padding:8px}.footer{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:380px){.eyebrow{font-size:9px}.head{gap:7px}.brand{gap:7px}.mark{width:36px;height:36px}.head>button{font-size:11px;padding:7px}.controls button{font-size:13px}.card-top strong{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head"><div class="brand"><div class="mark" aria-hidden="true">&lt;/&gt;</div><div><div class="eyebrow">Centro thIAguinho Soluções Digitais</div><h1>Editor de código</h1><p class="sub">HTML, CSS e JavaScript. Crie, teste e exporte no seu aparelho.</p></div></div><button id="theme" aria-label="Alterar tema">🌙 Escuro</button></header>
+<div class="controls"><button id="run" class="primary">▶ Executar prévia</button><button id="import">📂 Importar arquivos</button><button id="example">Exemplo inicial</button><button id="reset">Novo projeto</button><input type="file" id="files" class="file-input" accept=".html,.htm,.css,.js,.txt,text/html,text/css,text/javascript,text/plain" multiple></div>
+<div class="status" id="notice" role="status" aria-live="polite"></div>
+<div class="grid">
+<section class="card" aria-label="Editor de fontes"><div class="card-top"><strong>01 · Código-fonte</strong><span class="badge" id="activeLabel">HTML</span></div><div class="tabs" role="tablist" aria-label="Linguagens"><button type="button" id="htmlTab" role="tab" data-lang="html" aria-selected="true" aria-controls="code">HTML</button><button type="button" id="cssTab" role="tab" data-lang="css" aria-selected="false" aria-controls="code">CSS</button><button type="button" id="jsTab" role="tab" data-lang="js" aria-selected="false" aria-controls="code">JS</button></div><div class="editorbox"><div class="nums" id="nums" aria-hidden="true">1</div><textarea id="code" class="code" aria-label="Código HTML" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off"></textarea></div><div class="foot"><span id="meta">1 linha · 0 caracteres</span><span>Ctrl/Cmd + Enter para executar</span></div></section>
+<section class="card preview-panel" aria-label="Prévia isolada"><div class="card-top"><strong>02 · Prévia</strong><select id="viewport" class="select" aria-label="Largura da prévia"><option value="desktop">Adaptável</option><option value="mobile">Celular (390 px)</option></select><span class="badge">Isolada · offline</span></div><div id="view" class="view"><iframe id="preview" title="Resultado do código" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><div class="card-top"><strong style="font-size:13px">Console de execução</strong><button id="clearLog" style="min-height:33px;padding:5px 12px;font-size:12px">Limpar console</button></div><div id="log" class="log" role="log" aria-live="polite">Aperte Executar prévia.</div></section>
+</div>
+<section class="card export"><div class="card-top"><strong>03 · Exportar projeto</strong><span class="badge">Downloads locais</span></div><div class="export-grid"><button id="exportHtml">⬇ HTML completo<br><small>Pronto para abrir</small></button><button id="exportZip">⬇ ZIP dos fontes<br><small>index.html · style.css · app.js</small></button><button id="exportCss">⬇ CSS separado</button><button id="exportJs">⬇ JavaScript separado</button></div></section>
+<p class="details"><strong>Privacidade:</strong> seus arquivos são lidos e editados apenas no navegador. A prévia possui sandbox sem acesso à Central nem à internet. Os arquivos exportados são seus; ao abri-los fora deste editor, o navegador aplica as regras normais do ambiente. Nenhuma IA paga, biblioteca externa ou conta é necessária. Sem salvamento remoto; exporte antes de fechar.</p>
+<div class="footer">Centro thIAguinho Soluções Digitais · Ferramenta de edição local</div>
+</main>
+<script>
+(() => {
+'use strict';
+const el=id=>document.getElementById(id);
+const code=el('code'), frame=el('preview'), log=el('log'), notice=el('notice');
+const langs=['html','css','js'];
+const labels={html:'HTML',css:'CSS',js:'JavaScript'};
+const starter={
+html:'<main class="cartao">\n  <span class="selo">CENTRO thIAguinho</span>\n  <h1>Crie algo incrível.</h1>\n  <p>Edite o HTML, CSS ou JavaScript e execute a prévia.</p>\n  <button id="acao">Testar interação</button>\n  <p id="retorno" aria-live="polite"></p>\n</main>',
+css:'body {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  background: #edf6f0;\n  color: #173a25;\n  font-family: system-ui, sans-serif;\n}\n.cartao {\n  max-width: 440px;\n  margin: 20px;\n  padding: 32px;\n  border-radius: 24px;\n  background: #fff;\n  box-shadow: 0 12px 40px #173a2520;\n}\n.selo { color: #087746; font-weight: 800; font-size: 12px; }\nbutton {\n  border: none;\n  border-radius: 12px;\n  padding: 14px 20px;\n  color: #fff;\n  background: #087746;\n  font: inherit;\n  cursor: pointer;\n}',
+js:'document.querySelector("#acao").addEventListener("click", () => {\n  document.querySelector("#retorno").textContent = "Funcionou!";\n  console.log("Interação concluída.");\n});'
+};
+let files={...starter}, current='html', previewId='', changed=false;
+function announce(message,error=false){notice.textContent=message;notice.className='status active'+(error?' error':'')}
+function sync(){files[current]=code.value}
+function counters(){const count=code.value.split('\n').length;el('meta').textContent=count+' '+(count===1?'linha':'linhas')+' · '+code.value.length+' caracteres';el('nums').textContent=Array.from({length:Math.min(count,5000)},(_,i)=>i+1).join('\n');el('nums').scrollTop=code.scrollTop}
+function switchLang(lang){sync();current=lang;code.value=files[lang];code.setAttribute('aria-label','Código '+labels[lang]);el('activeLabel').textContent=labels[lang];document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.lang===lang)));counters();code.scrollTop=0;el('nums').scrollTop=0}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>switchLang(b.dataset.lang)))
+code.addEventListener('input',()=>{changed=true;sync();counters()})
+code.addEventListener('scroll',()=>{el('nums').scrollTop=code.scrollTop})
+code.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('  ',code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}})
+function escapeClose(s, tag){return s.replace(new RegExp('<\\/'+tag,'gi'),'<\\/'+tag)}
+const security="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'";
+const scriptOpen='<scr'+'ipt>',scriptClose='</scr'+'ipt>';
+function getParts(html){
+  if(/<!doctype|<html[\s>]|<head[\s>]|<body[\s>]/i.test(html)){
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    return {body:doc.body.innerHTML,head:doc.head.innerHTML,bodyAttrs:[...doc.body.attributes].map(a=>' '+a.name+'="'+a.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"').join('')};
+  }
+  return {body:html,head:'',bodyAttrs:''};
+}
+function htmlDocument({isolated=false,linked=false}={}){
+  sync(); const parts=getParts(files.html);
+  // Sandbox + early CSP block network, form submission and embedded frames during preview.
+  const header=isolated?'<meta http-equiv="Content-Security-Policy" content="'+security+'">':'';
+  const boot=isolated?scriptOpen+'(()=>{const id='+JSON.stringify(previewId)+';const push=(type,args)=>{try{parent.postMessage({channel:"centro-code-preview",id,type,text:args.map(x=>typeof x==="string"?x:(JSON.stringify(x)??String(x))).join(" ") },"*")}catch{}};for(const type of ["log","info","warn","error"]){const prev=console[type];console[type]=(...args)=>{push(type,args);prev.apply(console,args)}};window.addEventListener("error",e=>push("error",[e.message||"Erro de execução"]));window.addEventListener("unhandledrejection",e=>push("error",[String(e.reason)]));})()'+scriptClose:'';
+  const css=linked?'<link rel="stylesheet" href="style.css">':'<style>'+escapeClose(files.css,'style')+'</style>';
+  const js=linked?'<scr'+'ipt src="app.js"></scr'+'ipt>':scriptOpen+escapeClose(files.js,'script')+scriptClose;
+  return '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'+header+'\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+boot+'\n'+parts.head+'\n'+css+'\n</head>\n<body'+parts.bodyAttrs+'>\n'+parts.body+'\n'+js+'\n</body>\n</html>';
+}
+function run(){
+ previewId=Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+ log.textContent='Prévia executada. Saídas do código aparecem aqui.';
+ frame.srcdoc=htmlDocument({isolated:true});
+ announce('Prévia atualizada. Arquivos e rede da Central permanecem isolados.');
+}
+window.addEventListener('message',e=>{
+ const m=e.data;if(e.source!==frame.contentWindow||e.origin!=='null'||!m||m.channel!=='centro-code-preview'||m.id!==previewId||typeof m.text!=='string'||!['log','info','warn','error'].includes(m.type))return;
+ if(log.children.length>=100)log.firstElementChild?.remove();
+ const row=document.createElement('div'); row.className=m.type; row.textContent='['+m.type+'] '+m.text.slice(0,2000);log.append(row);log.scrollTop=log.scrollHeight;
+})
+el('run').onclick=run;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
+el('clearLog').onclick=()=>{log.textContent='Console limpo.'}
+el('viewport').onchange=e=>{el('view').dataset.mode=e.target.value}
+el('theme').onclick=()=>{const dark=document.documentElement.dataset.dark!=='true';document.documentElement.dataset.dark=String(dark);el('theme').textContent=dark?'☀️ Claro':'🌙 Escuro'}
+function replaceProject(next){
+ if(changed&&!confirm('Substituir as alterações locais? Exporte o projeto atual antes, se necessário.'))return;
+ files=next;changed=false;code.value=files[current];counters();switchLang('html');run();
+}
+el('example').onclick=()=>replaceProject({...starter})
+el('reset').onclick=()=>replaceProject({html:'',css:'',js:''})
+el('import').onclick=()=>el('files').click()
+el('files').onchange=async(e)=>{
+ const selected=[...e.target.files];e.target.value='';if(!selected.length)return;
+ if(selected.some(f=>f.size>5*1024*1024)){announce('Cada arquivo deve ter até 5 MB.',true);return}
+ if(changed&&!confirm('Importar substitui o conteúdo das linguagens selecionadas. Continuar?'))return;
+ const next={...files};let imported=[];
+ // A primeira importação de HTML substitui o exemplo inicial completo.
+ if(!changed&&selected.some(f=>/\.html?$/i.test(f.name))){next.css='';next.js='';}
+ try {
+ for(const f of selected){
+  const ext=f.name.split('.').pop().toLowerCase();const txt=await f.text();
+  if(ext==='html'||ext==='htm'){next.html=txt;imported.push('HTML');}
+  else if(ext==='css'){next.css=txt;imported.push('CSS')}
+  else if(ext==='js'){next.js=txt;imported.push('JS')}
+  else if(ext==='txt'){next[current]=txt;imported.push(labels[current]+' (TXT)')}
+ }
+ if(!imported.length){announce('Nenhum arquivo HTML, CSS, JS ou TXT reconhecido.',true);return}
+ files=next;code.value=files[current];counters();changed=true;announce('Importado: '+imported.join(', ')+'. Clique em Executar prévia.');
+ } catch(err){announce('Falha ao ler arquivo: '+err.message,true)}
+}
+function download(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);announce('Arquivo preparado para download: '+name)}
+const enc=new TextEncoder();
+function crc32(bytes){let c=0xffffffff;for(const x of bytes){c^=x;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+function zipStore(entries){
+ const locals=[],centrals=[];let offset=0,centralSize=0;
+ for(const [name,content] of Object.entries(entries)){
+  const n=enc.encode(name),data=enc.encode(content),crc=crc32(data),len=data.length;
+  const lh=new Uint8Array(30+n.length),l=new DataView(lh.buffer);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint32(14,crc,true);l.setUint32(18,len,true);l.setUint32(22,len,true);l.setUint16(26,n.length,true);lh.set(n,30);
+  const ch=new Uint8Array(46+n.length),c=new DataView(ch.buffer);
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,crc,true);c.setUint32(20,len,true);c.setUint32(24,len,true);c.setUint16(28,n.length,true);c.setUint32(42,offset,true);ch.set(n,46);
+  locals.push(lh,data);centrals.push(ch);offset+=lh.length+len;centralSize+=ch.length;
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,centrals.length,true);e.setUint16(10,centrals.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ return new Blob([...locals,...centrals,end],{type:'application/zip'});
+}
+el('exportHtml').onclick=()=>download('projeto.html',new Blob([htmlDocument()],{type:'text/html;charset=utf-8'}));
+el('exportZip').onclick=()=>{sync();download('projeto-centro.zip',zipStore({'index.html':htmlDocument({linked:true}),'style.css':files.css,'app.js':files.js}))};
+el('exportCss').onclick=()=>{sync();download('style.css',new Blob([files.css],{type:'text/css;charset=utf-8'}))};
+el('exportJs').onclick=()=>{sync();download('app.js',new Blob([files.js],{type:'text/javascript;charset=utf-8'}))};
+code.value=files.html;counters();run();
+})();
+</script>
+</body>
+</html>

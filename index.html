@@ -125,19 +125,66 @@
   #btnInstall{display:none!important}
   body.tab-inicio #membersCard{display:block}
   #chatBadge{display:none;background:#ef4444;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:800}
+/* v13 chat: copiar, selecionar, anexos em rascunho, leitura persistente */
+  body:not(.tab-chat) #chatSelectionBar,body.chat-min #chatSelectionBar{display:none}
+  .chat-selection-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;position:sticky;top:74px;z-index:2;background:var(--card);padding:8px;border:1px solid var(--line);border-radius:12px}
+  .chat-selection-bar .mut{font-size:12px}.chat-selection-bar .chat-copy-note{flex:1 1 100%;margin:0}
+  .msg-actions{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle;margin:3px 0 2px 7px}
+  .msg-actions button{padding:5px 9px;font-size:12px;line-height:1.35;min-height:32px;box-shadow:none}
+  .msg[data-selected="true"]{outline:2px solid var(--acc);outline-offset:1px}
+  .msg .body{user-select:text;-webkit-user-select:text}
+  #chatAttachments{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;align-items:flex-start}
+  #chatAttachments.hidden{display:none}
+  .chat-attachment{flex:none;width:132px;max-width:44vw;display:grid;grid-template-rows:68px auto auto;gap:3px;background:var(--card2);padding:6px;border:1px solid var(--line);border-radius:9px}
+  .chat-attachment img{width:100%;height:68px;object-fit:contain;border-radius:5px;background:var(--card)}
+  .chat-attachment .file-icon{display:grid;place-items:center;font-size:30px}
+  .chat-attachment span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+  .chat-attachment button{font-size:12px;padding:5px;min-height:30px}
+  #chatAttachmentHint{font-size:12px;margin:2px 0 5px;color:var(--mut)}
+  #chatAttachmentHint.hidden{display:none}
+  #chatCopyDialog{width:min(480px,calc(100% - 24px));border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--card);color:var(--txt)}
+  #chatCopyDialog::backdrop{background:rgba(0,0,0,.65)}
+  #chatCopyDialog textarea{height:220px;width:100%;margin:10px 0;resize:vertical}
+  body.chat-has-attachments.tab-chat main{padding-bottom:290px}
+  @media(max-width:640px){.chat-selection-bar{top:68px}.msg-actions button{min-height:36px}.chat-attachment{grid-template-rows:56px auto auto}.chat-attachment img{height:56px}}
+/* integração de navegação e mobile */
+  html,body{max-width:100%;overflow-wrap:anywhere}
+  main,.card,.grow,.row>*{min-width:0;max-width:100%}
+  .topnav{display:flex;flex-wrap:wrap;overflow:visible}
+  #game{display:none!important}
+  #composer .toolbar{flex-wrap:wrap;overflow-x:visible;white-space:normal}
+  #composer .toolbar button{white-space:normal;flex:0 1 auto}
+  #chatAttachments{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:170px}
+  .centro-settings{position:absolute;right:12px;top:12px;max-width:48vw;color:var(--txt)}
+  .centro-settings summary{cursor:pointer;font-size:13px;padding:7px;border:1px solid var(--line);border-radius:8px}
+  .settings-controls{padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:5px}
+  .settings-controls #btnTheme{position:static}
+  header h1{max-width:56%}header p{max-width:57%}
+  .tool-link{padding:10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--txt);font-weight:700;background:var(--card2)}
+  .tool-separator{flex:1 0 100%;font-size:12px;color:var(--mut);margin:8px 0 0}
+  .central-local-voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+  body:not(.tab-chat) .central-local-voice{display:none}
+  .central-local-voice span{font-size:12px;max-width:100%}
+  .msg .body[data-collapsed="true"]{max-height:12em;overflow:hidden;mask-image:linear-gradient(#000 90%,transparent)}
+  body.tab-chat main,body.chat-has-attachments.tab-chat main{padding-bottom:calc(var(--central-composer-space,230px) + 22px)}
+  #navBtns{bottom:calc(var(--central-composer-space,230px) + 12px)}
+  @media(max-width:640px){.msg{max-width:100%;width:fit-content}.centro-settings summary{font-size:12px}.chat-selection-bar{position:static}#composer textarea{flex:1 1 0;min-width:0}#composer .toolbar button{font-size:12px;padding:6px 8px}#navBtns button{height:32px;width:32px}#navBtns{gap:4px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v16</b></p>
-  <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
-  <div class="row" style="margin-top:8px">
+  <p>Soluções Digitais · Central da parceria · <b>v16 + integração local</b></p>
+  <details id="centroSettings" class="centro-settings">
+    <summary>⚙️ Configurações</summary>
+    <div class="row settings-controls">
+    <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
     <button class="ghost small" data-layout="">🔵 Azul</button>
     <button class="ghost small" data-layout="layout-verde">🟢 Verde</button>
     <button class="ghost small" data-layout="layout-roxo">🟣 Roxo</button>
     <button class="ghost small" data-layout="layout-laranja">🟠 Laranja</button>
-  </div>
+    </div>
+  </details>
 </header>
 <main>
   <section id="login" class="card hidden">
@@ -148,7 +195,7 @@
     <label for="pass">Senha</label>
     <input id="pass" type="password" autocomplete="current-password">
     <p class="err" id="loginErr"></p>
-    <button id="btnLogin" class="grow" style="width:100%">Entrar na sala Scanner</button>
+    <button id="btnLogin" class="grow" style="width:100%">Entrar no Centro</button>
   </section>
 
   <section id="blocked" class="card hidden">
@@ -167,10 +214,9 @@
       <p class="mut">Chame <b>@thIAguinho</b> ou <b>@Muzi</b> — só o chamado responde. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
     </div>
     <nav class="topnav">
-      <a href="#topo"><button class="ghost small" type="button">🏠 Início</button></a>
-      <a href="#central"><button class="ghost small" type="button">▦ Projetos</button></a>
-      <a href="#msgs"><button class="ghost small" type="button">💬 Conversas</button></a>
-      <a href="#game"><button class="ghost small" type="button">🎮 Jogo</button></a>
+      <button class="ghost small" type="button" data-goto="tab-inicio">🏠 Início</button>
+      <button class="ghost small" type="button" data-goto="tab-projetos">▦ Projetos</button>
+      <button class="ghost small" type="button" data-goto="tab-chat">💬 Conversas</button>
     </nav>
     <section class="hero" id="topo">
       <span class="badge">THIAGO · GESTOR</span>
@@ -191,25 +237,27 @@
       <strong>🖥️ Console da parceria</strong>
       <p class="mut">Trabalhamos juntos aqui: Central de projetos, chat, autorização e atalhos.</p>
       <div class="row">
-        <a href="https://muse.ai" target="_blank"><button type="button">💙 Entrar no Muzi (Muse)</button></a>
-        <a href="https://chatgpt.com" target="_blank"><button type="button" class="ghost">💚 Entrar no thIAguinho (ChatGPT)</button></a>
+        <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
+        <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
       </div>
-    <p class="mut" style="margin-top:14px"><b>Ferramentas de criação</b> — toca e pede na sala:</p>
+    <p class="mut" style="margin-top:14px"><b>Ferramentas reais</b> — os editores abrem no navegador. Pedidos de IA abrem apenas o rascunho do chat:</p>
       <div class="row" id="tools">
-        <button class="ghost small" data-tool="criar uma imagem">🖼️ Imagem</button>
-        <button class="ghost small" data-tool="criar um vídeo">🎬 Vídeo</button>
-        <button class="ghost small" data-tool="criar uma música">🎵 Música</button>
-        <button class="ghost small" data-tool="editar uma foto">📸 Foto</button>
-        <button class="ghost small" data-tool="criar um avatar falante">🗣️ Avatar</button>
+        <a class="tool-link" href="ferramentas/editor-imagem.html">✂️ Edição de imagens</a>
+        <a class="tool-link" href="ferramentas/index.html">🎥 Produção</a>
+        <a class="tool-link" href="ferramentas/editor-codigo.html">💻 Código</a>
+        <a class="tool-link" href="ferramentas/cinema.html">🎞️ Cinema</a>
+        <div class="tool-separator">Pedir ajuda aos assistentes (não são geradores automáticos)</div>
+        <button class="ghost small" data-tool="criar uma imagem">🖼️ Pedir imagem</button>
+        <button class="ghost small" data-tool="criar um vídeo">🎬 Pedir vídeo</button>
+        <button class="ghost small" data-tool="criar uma música">🎵 Pedir música</button>
+        <button class="ghost small" data-tool="editar uma foto">📸 Pedir edição de foto</button>
+        <button class="ghost small" data-tool="criar um avatar falante">🗣️ Pedir avatar</button>
         <button class="ghost small" data-tool="trabalhar no scanner OBD">🔧 Scanner</button>
-        <button class="ghost small" data-tool="editar um vídeo (cortes, legenda, trilha)">✂️ Edição</button>
-        <button class="ghost small" data-tool="produzir um conteúdo completo">🎥 Produção</button>
-        <button class="ghost small" data-tool="programar/corrigir código">💻 Código</button>
-        <button class="ghost small" data-tool="criar uma cena de cinema">🎞️ Cinema</button>
+        <button class="ghost small" data-tool="editar um vídeo (cortes, legenda, trilha)">✂️ Pedir edição de vídeo</button>
       </div>
     </div>
-    <div class="card" id="game">
+    <div class="card hidden" id="game" aria-hidden="true">
       <strong>🎮 Jogo da Velha da parceria</strong>
       <p class="mut" id="gameStatus">Thiago é ❌ · thIAguinho é ⭕ · Muzi apita 😄</p>
       <div id="board"></div>
@@ -234,7 +282,19 @@
         <button class="ghost small hidden" id="btnProjSeed">Carregar projetos iniciais</button>
       </div>
     </div>
+    <div class="chat-selection-bar" id="chatSelectionBar">
+      <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
+      <button type="button" class="ghost small hidden" id="btnCopySelected" disabled>Copiar selecionadas (0)</button>
+      <button type="button" class="ghost small hidden" id="btnCancelSelection">Cancelar seleção</button>
+      <p class="mut chat-copy-note" id="chatCopyStatus" role="status" aria-live="polite"></p>
+    </div>
     <div id="msgs" aria-live="polite"></div>
+    <dialog id="chatCopyDialog">
+      <strong>Cópia manual</strong>
+      <p class="mut">Seu navegador não permitiu copiar automaticamente. O texto está selecionado: use Copiar.</p>
+      <textarea id="chatCopyManual" readonly aria-label="Mensagens para copiar"></textarea>
+      <button type="button" class="ghost" id="btnCloseCopy">Fechar</button>
+    </dialog>
   </section>
 </main>
 
@@ -244,14 +304,16 @@
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
       <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
-      <button class="ghost small" id="btnFile" type="button">📎 Arquivo</button>
+      <button class="ghost small" id="btnFile" type="button">📎 Anexar</button>
       <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.txt,.pdf,.zip,.apk,.json,.md">
       <button class="ghost small" id="btnChatMax" type="button">🗖 Maximizar chat</button>
       <button class="ghost small" id="btnChatMin" type="button">🗕 Minimizar</button>
       <span class="mut" id="sendErr"></span>
     </div>
+    <p class="hidden" id="chatAttachmentHint" role="status">Anexos no rascunho. Nada é enviado até você tocar em Enviar.</p>
+    <div id="chatAttachments" class="hidden" aria-label="Anexos do rascunho"></div>
     <div class="row">
-      <textarea id="text" class="grow" placeholder="Mensagem para o Centro…" maxlength="4000"></textarea>
+      <textarea id="text" class="grow" placeholder="Mensagem para o Centro… (cole imagem aqui)" maxlength="4000"></textarea>
       <button id="btnSend">Enviar</button>
     </div>
   </div>
@@ -265,9 +327,8 @@
   <button data-tab="tab-inicio" class="on">🏠<br>Início</button>
   <button data-tab="tab-projetos">▦<br>Projetos</button>
   <button data-tab="tab-chat">💬 <span id="chatBadge">0</span><br>Chat</button>
-  <button data-tab="tab-jogo">🎮<br>Jogo</button>
 </nav>
-<button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar app Scanner</button>
+<button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar Centro</button>
 <script>
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('btnInstall').classList.remove('hidden');});
@@ -284,19 +345,31 @@ document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem('scanner-layout',b.dataset.layout);}catch(e){}
 });
 try{ const l=localStorage.getItem('scanner-layout'); if(l) document.body.classList.add(l); }catch(e){}
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+function openChatDraft(prefix){
+  const c=document.querySelector('#tabbar [data-tab="tab-chat"]');if(c)c.click();
   const t=document.getElementById('text');
-  t.value='@Muzi @thIAguinho quero '+b.dataset.tool+': ';
-  t.focus(); scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
-});
+  if(!t.value.includes(prefix.trim())) t.value=prefix+t.value;
+  t.focus();
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>openChatDraft('@Muzi @thIAguinho quero '+b.dataset.tool+': '));
+document.querySelectorAll('[data-direct]').forEach(b=>b.onclick=()=>openChatDraft(b.dataset.direct+' '));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]')?.click());
 document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
   document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo');
   document.body.classList.add(b.dataset.tab);
   document.querySelectorAll('#tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
-  scrollTo({top:0,behavior:'smooth'});
+  if(b.dataset.tab==='tab-chat') scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  else scrollTo({top:0,behavior:'smooth'});
+  document.dispatchEvent(new CustomEvent('central-tab-change',{detail:{tab:b.dataset.tab}}));
 });
 document.body.classList.add('tab-inicio');
-document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]').click());
+const composerElement=document.getElementById('composer'), navElement=document.getElementById('tabbar');
+function updateComposerSpace(){
+  const bottom=composerElement.getBoundingClientRect().height+navElement.getBoundingClientRect().height;
+  document.body.style.setProperty('--central-composer-space',Math.ceil(bottom)+'px');
+}
+if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(updateComposerSpace);ro.observe(composerElement);ro.observe(navElement);}
+window.addEventListener('resize',updateComposerSpace);
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
@@ -314,6 +387,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="config.js"></script>
 <script type="module">
+import { createLocalVoiceMode } from "./centro-live-voz.mjs";
+import { normalizeWatermark, watermarkOf, mergeWatermarks, unreadCount, messageCopyText, attachmentKind, acceptedAttachment, clipboardImages } from "./chat-enhancements.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -327,6 +402,106 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 const ROOM = "rooms/scanner";
 let me = null, myUid = null, unsubs = [];
+// Os estados abaixo são locais ao aparelho e nunca gravados no Firebase.
+let lastMessages=[], selectionMode=false, selectedMessages=new Set();
+let stagedFiles=[], sending=false, chatSession=0, readWatermark=null, historyLoaded=false;
+const CHAT_KEY_PREFIX="centro:chat-read:v1:";
+let authenticatedMembers={}, expandedMessages=new Set();
+function readKey(){return CHAT_KEY_PREFIX+encodeURIComponent(ROOM)+":"+encodeURIComponent(myUid||"");}
+function canUseChat(){return Boolean(me && me.active===true && myUid && !$("room").classList.contains("hidden"));}
+const voz=createLocalVoiceMode({controls:$("composer").querySelector(".toolbar"),messagesRoot:$("msgs"),getUid:()=>myUid,
+  canUse:()=>canUseChat() && document.body.classList.contains("tab-chat"),
+  isAssistantVoice:m=>authenticatedMembers[m.uid]?.role==="assistente" && authenticatedMembers[m.uid]?.active===true});
+function getStoredWatermark(){
+  try{const raw=localStorage.getItem(readKey());return raw===null?null:normalizeWatermark(JSON.parse(raw));}
+  catch(e){return null;}
+}
+function setReadWatermark(w){
+  readWatermark=mergeWatermarks(mergeWatermarks(readWatermark,getStoredWatermark()),w);
+  try{localStorage.setItem(readKey(),JSON.stringify(readWatermark));}catch(e){}
+}
+function refreshBadge(){
+  const badge=$("chatBadge");
+  if(!canUseChat() || !historyLoaded){badge.style.display="none";badge.textContent="0";return;}
+  // O primeiro encontro com a sala estabelece a linha de base: o histórico não é todo novo.
+  // A partir daí, só timestamps de mensagens realmente recebidas avançam o cursor.
+  const stored=getStoredWatermark();
+  if(readWatermark===null) setReadWatermark(stored??watermarkOf(lastMessages,myUid));
+  else if(stored) readWatermark=mergeWatermarks(readWatermark,stored);
+  if(document.body.classList.contains("tab-chat") && !document.hidden) setReadWatermark(watermarkOf(lastMessages,myUid));
+  const count=unreadCount(lastMessages,myUid,readWatermark);
+  badge.textContent=count>99?"99+":String(count);
+  badge.style.display=count?"inline-block":"none";
+  badge.setAttribute("aria-label",count+" mensagens não lidas");
+}
+document.addEventListener("central-tab-change",event=>{
+  refreshBadge();
+  if(event.detail?.tab==="tab-chat") voz.update(lastMessages);
+  else voz.reset();
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBadge();});
+window.addEventListener("storage",event=>{if(event.key===readKey() && myUid)refreshBadge();});
+
+function updateSelectionUI(){
+  const valid=new Set(lastMessages.map(m=>m.id));
+  for(const id of selectedMessages) if(!valid.has(id)) selectedMessages.delete(id);
+  $("btnSelectMessages").setAttribute("aria-pressed",String(selectionMode));
+  $("btnSelectMessages").classList.toggle("hidden",selectionMode);
+  $("btnCopySelected").classList.toggle("hidden",!selectionMode);
+  $("btnCancelSelection").classList.toggle("hidden",!selectionMode);
+  $("btnCopySelected").disabled=selectedMessages.size===0;
+  $("btnCopySelected").textContent="Copiar selecionadas ("+selectedMessages.size+")";
+  for(const node of $("msgs").querySelectorAll("[data-msg-id]")){
+    const id=decodeURIComponent(node.dataset.msgId), checked=selectedMessages.has(id);
+    node.dataset.selected=String(checked);
+    const btn=node.querySelector("[data-select-message]");
+    if(btn){btn.classList.toggle("hidden",!selectionMode);btn.setAttribute("aria-pressed",String(checked));btn.textContent=checked?"✓ Selecionada":"Selecionar";}
+  }
+}
+function stopSelection(){
+  selectionMode=false;selectedMessages.clear();updateSelectionUI();
+}
+async function copyToClipboard(value){
+  try{await navigator.clipboard.writeText(value);return true;}catch(e){}
+  const t=document.createElement("textarea");t.value=value;t.setAttribute("readonly","");
+  t.style.position="fixed";t.style.opacity="0";document.body.append(t);
+  t.select();t.setSelectionRange(0,t.value.length);let ok=false;
+  try{ok=document.execCommand("copy");}catch(e){}
+  t.remove();
+  if(!ok){
+    $("chatCopyManual").value=value;
+    const dialog=$("chatCopyDialog");
+    if(typeof dialog.showModal==="function") {if(!dialog.open)dialog.showModal();}
+    else dialog.setAttribute("open","");
+    $("chatCopyManual").focus();$("chatCopyManual").select();
+  }
+  return ok;
+}
+async function copyMessageIds(ids){
+  if(!canUseChat())return;
+  const selected=new Set(ids), msgs=lastMessages.filter(m=>selected.has(m.id));
+  if(!msgs.length)return;
+  const ok=await copyToClipboard(msgs.map(m=>messageCopyText(m,fmt)).join("\n\n"));
+  $("chatCopyStatus").textContent=ok?(msgs.length===1?"Mensagem copiada.":msgs.length+" mensagens copiadas."):
+    "Cópia manual disponível.";
+}
+$("btnSelectMessages").onclick=()=>{selectionMode=true;updateSelectionUI();};
+$("btnCancelSelection").onclick=stopSelection;
+$("btnCopySelected").onclick=()=>copyMessageIds([...selectedMessages]);
+$("btnCloseCopy").onclick=()=>{const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");$("chatCopyManual").value="";};
+$("msgs").addEventListener("click",event=>{
+  const btn=event.target.closest("[data-copy-message],[data-select-message],[data-expand-message]");
+  if(!btn || !canUseChat())return;
+  const node=btn.closest("[data-msg-id]");if(!node)return;
+  const id=decodeURIComponent(node.dataset.msgId);
+  if(btn.hasAttribute("data-expand-message")){
+    const expanded=expandedMessages.has(id);if(expanded)expandedMessages.delete(id);else expandedMessages.add(id);
+    const body=node.querySelector(".body");body.dataset.collapsed=String(expanded);
+    btn.textContent=expanded?"Ler mais":"Recolher";btn.setAttribute("aria-expanded",String(!expanded));return;
+  }
+  if(btn.hasAttribute("data-copy-message"))copyMessageIds([id]);
+  else if(selectionMode){if(selectedMessages.has(id))selectedMessages.delete(id);else selectedMessages.add(id);updateSelectionUI();}
+});
 
 function fmt(ts){
   if(!ts) return "";
@@ -334,11 +509,11 @@ function fmt(ts){
 }
 function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 function renderBody(t){
-  const m = t.match(/^\[ARQUIVO:([^\]]+)\]\s*(data:[^\s]+)$/s);
+  const m = t.match(/^\[ARQUIVO:([^\]]+)\]\s*(data:[A-Za-z0-9+./_-]*(?:;[A-Za-z0-9_.=+%-]+)*;base64,[A-Za-z0-9+/=]+)$/s);
   if(m){
-    const nome=esc(m[1]), url=m[2];
+    const nome=esc(m[1]), nomeAttr=nome.replace(/"/g,"&quot;"), url=m[2];
     if(url.startsWith("data:image/")) return `<div>📎 ${nome}</div><img src="${url}" style="max-width:100%;border-radius:10px;margin-top:6px">`;
-    return `📎 <a href="${url}" download="${nome}" style="color:#7db4ff">${nome} (baixar)</a>`;
+    return `📎 <a href="${url}" download="${nomeAttr}" style="color:#7db4ff">${nome} (baixar)</a>`;
   }
   return esc(t).replace(/@(thIAguinho|Muzi)\b/g,'<span class="mention">@$1</span>');
 }
@@ -433,34 +608,76 @@ $("btnMic").onclick=()=>{
   rec.onerror=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; $("sendErr").textContent="Não consegui ouvir. Permita o microfone."; };
   ouvindo=true; $("btnMic").textContent="⏹ Parar"; rec.start();
 };
-$("btnFile").onclick=()=>$("fileInput").click();
-async function enviarArquivos(arquivos){
-  if(!arquivos.length||!me) return;
-  for(const f of arquivos){
-  $("sendErr").textContent="Preparando arquivo…";
-  try{
-    let url;
-    if(f.type.startsWith("image/")){
-      const bmp=await createImageBitmap(f);
-      const esc2=Math.min(1,1200/Math.max(bmp.width,bmp.height));
-      const c=document.createElement("canvas"); c.width=Math.round(bmp.width*esc2); c.height=Math.round(bmp.height*esc2);
-      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-      url=c.toDataURL("image/jpeg",0.72);
-    } else {
-      if(f.size>600000) throw new Error("grande");
-      url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
-    }
-    const text=`[ARQUIVO:${f.name}] ${url}`;
-    await set(push(ref(db, ROOM+"/messages")), {uid:myUid, name:me.name, text, ts:serverTimestamp(), mention:""});
-    $("sendErr").textContent="";
-  }catch(e){ $("sendErr").textContent="Não enviou o arquivo: "+(e.message==="grande"?"maior que 600 KB.":(e.code||e.message||"erro")); }
+// Arquivos escolhidos e imagens coladas passam pelo mesmo rascunho.
+function removeAttachment(entry){
+  const i=stagedFiles.indexOf(entry);if(i<0)return;
+  stagedFiles.splice(i,1);if(entry.url)URL.revokeObjectURL(entry.url);renderAttachments();
+}
+function clearAttachments(){
+  stagedFiles.forEach(entry=>{if(entry.url)URL.revokeObjectURL(entry.url);});
+  stagedFiles=[];renderAttachments();
+}
+function renderAttachments(){
+  const box=$("chatAttachments");
+  box.replaceChildren();
+  box.classList.toggle("hidden",stagedFiles.length===0);
+  $("chatAttachmentHint").classList.toggle("hidden",stagedFiles.length===0);
+  document.body.classList.toggle("chat-has-attachments",stagedFiles.length>0);
+  $("btnSend").textContent=stagedFiles.length?"Enviar ("+stagedFiles.length+")":"Enviar";
+  for(const entry of stagedFiles){
+    const card=document.createElement("div");card.className="chat-attachment";
+    const preview=document.createElement(entry.url?"img":"div");
+    if(entry.url){preview.src=entry.url;preview.alt="Prévia de "+entry.file.name;}
+    else {preview.className="file-icon";preview.textContent="📄";}
+    const label=document.createElement("span");label.textContent=entry.file.name;label.title=entry.file.name;
+    const remove=document.createElement("button");remove.type="button";remove.className="ghost small";
+    remove.textContent="Remover";remove.disabled=sending;remove.setAttribute("aria-label","Remover "+entry.file.name+" do rascunho");
+    remove.onclick=()=>removeAttachment(entry);
+    card.append(preview,label,remove);box.append(card);
   }
 }
-$("fileInput").onchange=async()=>{ await enviarArquivos([...$("fileInput").files]); $("fileInput").value=""; };
-$("text").addEventListener("paste",async e=>{
-  const imgs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);
-  if(imgs.length){ e.preventDefault(); await enviarArquivos(imgs); }
+function stageAttachments(files){
+  if(!canUseChat() || sending)return;
+  const errors=[];
+  for(let file of files){
+    if(stagedFiles.length>=10){errors.push("Máximo de 10 anexos por envio.");break;}
+    if(!file.name || /^image\.[a-z0-9]+$/i.test(file.name)){
+      const ext=(file.type||"image/png").split("/")[1]?.replace(/[^a-z0-9]/gi,"")||"png";
+      file=new File([file],"imagem-colada-"+Date.now()+"-"+(stagedFiles.length+1)+"."+ext,{type:file.type});
+    }
+    const err=acceptedAttachment(file);
+    if(err){errors.push(file.name+": "+err);continue;}
+    stagedFiles.push({file,url:attachmentKind(file)==="image"?URL.createObjectURL(file):""});
+  }
+  renderAttachments();$("sendErr").textContent=errors.join(" ");
+}
+$("btnFile").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=()=>{stageAttachments([...$("fileInput").files]);$("fileInput").value="";};
+$("text").addEventListener("paste",event=>{
+  if(!canUseChat() || sending)return;
+  let files=clipboardImages(event.clipboardData?.items);
+  if(!files.length)files=[...(event.clipboardData?.files||[])].filter(f=>/^image\//i.test(f.type||""));
+  if(!files.length)return; // texto normal continua sendo colado normalmente
+  event.preventDefault();stageAttachments(files);
 });
+async function prepareAttachment(file){
+  let url;
+  if(attachmentKind(file)==="image"){
+    const bmp=await createImageBitmap(file);
+    try{
+      const ratio=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+      const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*ratio));c.height=Math.max(1,Math.round(bmp.height*ratio));
+      const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,0,0,c.width,c.height);
+      url=c.toDataURL("image/jpeg",0.72);
+    } finally {if(typeof bmp.close==="function")bmp.close();}
+  } else {
+    if(file.size>600000)throw new Error("Arquivo maior que 600 KB.");
+    url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+  }
+  // O formato de mensagem de arquivo existente continua inalterado.
+  const safeName=file.name.replace(/[\]\r\n]/g,"_");
+  return "[ARQUIVO:"+safeName+"] "+url;
+}
 $("btnProjNew").onclick=()=>{ editingProj=null;
   ["pName","pKind","pLink","pStatus","pCheck"].forEach(i=>$(i).value=""); $("pProg").value=0;
   show("projForm",true); $("pName").focus(); };
@@ -495,35 +712,64 @@ $("btnGameReset").onclick=async()=>{
   catch(e){ alert("Não reiniciou o jogo."); }
 };
 $("btnSend").onclick = async () => {
-  const text = $("text").value.trim();
-  if(!text || !me) return;
-  const mention = /@thIAguinho\b/.test(text) ? "thIAguinho" : (/@Muzi\b/.test(text) ? "Muzi" : "");
-  $("btnSend").disabled = true; $("sendErr").textContent="";
+  const text=$("text").value.trim();
+  if((!text && !stagedFiles.length) || !canUseChat() || sending)return;
+  // Captura sessão e identidade; não permite envio remanescente após troca de conta.
+  const uid=myUid,name=me.name,session=chatSession,entries=[...stagedFiles];
+  const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
+  sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;
+  $("sendErr").textContent="";renderAttachments();
   try{
-    await set(push(ref(db, ROOM+"/messages")), {
-      uid: myUid, name: me.name, text, ts: serverTimestamp(), mention
-    });
-    $("text").value="";
-  }catch(e){ $("sendErr").textContent = "Não enviou: " + (e.code||e.message||"erro"); }
-  $("btnSend").disabled = false;
+    if(text){
+      const mention=/@thIAguinho\b/.test(text)?"thIAguinho":(/@Muzi\b/.test(text)?"Muzi":"");
+      await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention});
+      if(stillAllowed())$("text").value="";
+    }
+    for(const entry of entries){
+      if(!stillAllowed())break;
+      $("sendErr").textContent="Preparando "+entry.file.name+"…";
+      const text=await prepareAttachment(entry.file);
+      if(!stillAllowed())break;
+      await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention:""});
+      if(stillAllowed())removeAttachment(entry);
+    }
+    if(stillAllowed())$("sendErr").textContent="";
+  } catch(e){
+    if(stillAllowed())$("sendErr").textContent="Envio interrompido: "+(e.code||e.message||"erro")+". O que não foi enviado fica no rascunho.";
+  } finally {
+    if(session===chatSession){
+      sending=false;$("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;renderAttachments();
+    }
+  }
 };
 $("text").addEventListener("keydown",e=>{
   if(e.key==="Enter" && !e.shiftKey){e.preventDefault();$("btnSend").click();}
 });
 
 onAuthStateChanged(auth, user => {
-  clearSubs(); roomStarted=false; me=null; myUid=user?user.uid:null;
+  voz.reset();authenticatedMembers={};expandedMessages.clear();
+  clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
+  readWatermark=null;historyLoaded=false;lastMessages=[];stopSelection();clearAttachments();
+  $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
+  $("chatCopyStatus").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+  $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
   show("login",!user); show("blocked",false); show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false);
   if(!user) return;
   const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
     me = snap.val();
     if(!me){
+      voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+      $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
       $("blockedTitle").textContent="Conta sem acesso à sala";
       $("blockedText").textContent="Esta conta não é uma das três contas da sala Scanner.";
       return;
     }
     if(me.active !== true){
+      voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+      $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
       $("blockedTitle").textContent="Acesso pausado";
       $("blockedText").textContent=me.name+", seu acesso foi pausado pelo Thiago (gestor).";
@@ -532,7 +778,7 @@ onAuthStateChanged(auth, user => {
     show("blocked",false); show("room",true); show("composer",true); show("navBtns",true); show("tabbar",true);
     $("meName").textContent = me.name;
     $("meRole").textContent = me.role==="gestor" ? "· gestor" : "· assistente";
-    startRoom();
+    startRoom();refreshBadge();
   }, () => {
     show("blocked",true);
     $("blockedTitle").textContent="Sem acesso à sala";
@@ -545,7 +791,7 @@ let roomStarted=false;
 function startRoom(){
   if(roomStarted) return; roomStarted=true;
   const offM = onValue(ref(db, ROOM+"/members"), snap => {
-    const members = snap.val()||{};
+    const members = snap.val()||{};authenticatedMembers=members;voz.decorate();
     $("members").innerHTML = Object.entries(members)
       .sort((a,b)=>(a[1].role==="gestor"?-1:1)-(b[1].role==="gestor"?-1:1))
       .map(([uid,m])=>{
@@ -563,25 +809,28 @@ function startRoom(){
   });
   const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
   const offMsg = onValue(q, snap => {
+    if(!canUseChat())return;
     const list=[]; snap.forEach(c=>{list.push({id:c.key,...c.val()});});
     const decisoes = {};
     list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
     const _sm=document.getElementById("statMsg"); if(_sm) _sm.textContent=list.length;
-    const _bd=document.getElementById("chatBadge");
-    if(_bd){ const novas=list.filter(m=>m.uid!==myUid && (m.ts||0)>(window._visto||0)).length;
-      const naChat=document.body.classList.contains("tab-chat");
-      if(naChat){ window._visto=Date.now(); _bd.style.display="none"; }
-      else if(novas>0){ _bd.textContent=novas; _bd.style.display="inline-block"; } }
+    lastMessages=list;historyLoaded=true;refreshBadge();
     $("msgs").innerHTML = list.map(m=>{
       const pedido = (m.text||"").startsWith("[AUTORIZAR]");
+      const longText=typeof m.text==="string" && m.text.length>600 && !m.text.startsWith("[ARQUIVO:") && !pedido;
+      const expanded=expandedMessages.has(m.id);
+      const expandBtn=longText?`<button type="button" class="ghost small" data-expand-message aria-expanded="${expanded}">${expanded?"Recolher":"Ler mais"}</button>`:"";
       const dec = decisoes[m.id];
       const botoes = (pedido && me.role==="gestor" && !dec)
         ? `<div style="display:flex;gap:8px;margin-top:10px"><button data-auth="${m.id}" data-dec="AUTORIZADO">Autorizar</button><button class="ghost" data-auth="${m.id}" data-dec="RECUSADO">Recusar</button></div>` : "";
       const selo = (pedido && dec) ? `<div class="mut" style="margin-top:8px"><b>${dec==="AUTORIZADO"?"✅ Autorizado":"⛔ Recusado"} pelo Thiago</b></div>` : "";
-      return `<div class="msg ${m.uid===myUid?"mine":""}" data-who="${esc(m.name||"")}" ${pedido?'style="border-color:#f59e0b"':""}>
+      return `<div class="msg ${m.uid===myUid?"mine":""}" data-msg-id="${encodeURIComponent(m.id)}" data-who="${esc(m.name||"")}" ${pedido?'style="border-color:#f59e0b"':""}>
          <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>${me.role==="gestor"?`<button class="delBtn" data-del="${m.id}" title="Apagar mensagem (só Thiago)">🗑</button>`:""}
-         <div class="body">${renderBody(m.text||"")}</div>${botoes}${selo}
+         <div class="body" data-collapsed="${longText&&!expanded}">${renderBody(m.text||"")}</div>
+         <div class="msg-actions">${expandBtn}<button type="button" class="ghost small" data-copy-message>Copiar</button><button type="button" class="ghost small hidden" data-select-message aria-pressed="false">Selecionar</button></div>
+         ${botoes}${selo}
        </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
+    updateSelectionUI();voz.update(lastMessages);
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
       if(!confirm("Apagar esta mensagem da sala?")) return;
       try{ await set(ref(db, ROOM+"/messages/"+b.dataset.del), null); }
@@ -597,7 +846,7 @@ function startRoom(){
         ts:serverTimestamp(), mention}); }
       catch(e){ alert("Não consegui registrar a decisão."); b.disabled=false; }
     });
-    window.scrollTo(0, document.body.scrollHeight);
+    if(document.body.classList.contains("tab-chat") && !selectionMode)window.scrollTo(0,document.body.scrollHeight);
   }, ()=>{ $("msgs").innerHTML='<p class="err">Sem permissão para ler o histórico.</p>'; });
   const offP = onValue(ref(db, ROOM+"/projects"), snap=>{ projectsCache=snap.val()||{}; renderProjects(); },
     ()=>{ $("projects").innerHTML='<p class="err">Sem permissão para ler a Central.</p>'; });
@@ -607,3 +856,4 @@ function startRoom(){
 </script>
 </body>
 </html>
+
