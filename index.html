@@ -130,7 +130,7 @@
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v14</b></p>
+  <p>Soluções Digitais · Central da parceria · <b>v15</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -433,8 +433,8 @@ $("btnMic").onclick=()=>{
   ouvindo=true; $("btnMic").textContent="⏹ Parar"; rec.start();
 };
 $("btnFile").onclick=()=>$("fileInput").click();
-$("fileInput").onchange=async()=>{
-  const arquivos=[...$("fileInput").files]; if(!arquivos.length||!me) return;
+async function enviarArquivos(arquivos){
+  if(!arquivos.length||!me) return;
   for(const f of arquivos){
   $("sendErr").textContent="Preparando arquivo…";
   try{
@@ -454,8 +454,12 @@ $("fileInput").onchange=async()=>{
     $("sendErr").textContent="";
   }catch(e){ $("sendErr").textContent="Não enviou o arquivo: "+(e.message==="grande"?"maior que 600 KB.":(e.code||e.message||"erro")); }
   }
-  $("fileInput").value="";
-};
+}
+$("fileInput").onchange=async()=>{ await enviarArquivos([...$("fileInput").files]); $("fileInput").value=""; };
+$("text").addEventListener("paste",async e=>{
+  const imgs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);
+  if(imgs.length){ e.preventDefault(); await enviarArquivos(imgs); }
+});
 $("btnProjNew").onclick=()=>{ editingProj=null;
   ["pName","pKind","pLink","pStatus","pCheck"].forEach(i=>$(i).value=""); $("pProg").value=0;
   show("projForm",true); $("pName").focus(); };
