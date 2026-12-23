@@ -1,13 +1,21 @@
 // Modo voz local para a Central. Não acessa rede/Firebase/IA.
 const isText=m=>typeof m?.text==="string" && m.text.trim() && !/^\s*\[(?:ARQUIVO:|AUTORIZAR\]|AUTORIZADO:|RECUSADO:|AUTORIZAÇÃO|AUTORIZACAO)/i.test(m.text);
 const timestamp=m=>Number.isFinite(m?.ts)&&m.ts>0?m.ts:0;
+// v18: voz distinta por assistente (TTS local, sem API paga). Se o aparelho tiver
+// 2+ vozes pt-BR locais, cada um usa uma; senão, pitch/ritmo diferenciam.
+export function voiceProfileFor(name){
+  if(/muzi/i.test(name||""))return{pitch:1.18,rate:1.03,slot:0,label:"Muzi"};
+  if(/thiaguinho/i.test(name||""))return{pitch:0.78,rate:0.94,slot:1,label:"thIAguinho"};
+  return{pitch:1,rate:1,slot:0,label:String(name||"assistente")};
+}
 export function createLocalVoiceMode({controls,messagesRoot,getUid,isAssistantVoice,canUse=()=>true,rootDocument=document,synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance}){
   if(!controls||!messagesRoot||typeof getUid!=="function"||typeof isAssistantVoice!=="function")throw Error("Configure controles, raiz, UID e papel autenticado");
   let enabled=false,historyLoaded=false,watermark=0,seen=new Set(),cache=new Map(),queue=[],active=null,session=0;
   const d=rootDocument,b=(text,click)=>{const x=d.createElement("button");x.type="button";x.className="ghost small";x.textContent=text;x.onclick=click;return x;};
   const wrap=d.createElement("div");wrap.className="central-local-voice";wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Voz local da conversa");
   const status=d.createElement("span");status.className="mut";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
-  function localVoice(){try{return synth?.getVoices().find(v=>v.localService===true && /^pt[-_]BR$/i.test(v.lang||""))||null;}catch{return null}}
+  function localVoices(){try{return (synth?.getVoices()||[]).filter(v=>v.localService===true && /^pt[-_]BR$/i.test(v.lang||"")).sort((a,b)=>String(a.name).localeCompare(String(b.name)));}catch{return[]}}
+  function localVoice(name){const vs=localVoices();if(!vs.length)return null;const slot=voiceProfileFor(name).slot;return vs[Math.min(slot,vs.length-1)];}
   function allowed(m){return Boolean(canUse()&&getUid()&&m?.uid&&m.uid!==getUid()&&isAssistantVoice(m)===true&&isText(m)&&timestamp(m)>0);}
   function ui(){
     toggle.textContent=enabled?"🔇 Desligar voz":"🔊 Ligar voz";
@@ -21,12 +29,13 @@ export function createLocalVoiceMode({controls,messagesRoot,getUid,isAssistantVo
   function pump(){
     if(active||!queue.length){ui();return;}
     if(!canUse()){disable();return;}
-    const voice=localVoice();if(!voice){disable("Sem voz local pt-BR disponível. Nenhum texto foi enviado para voz externa.");return;}
     const next=queue.shift(),m=cache.get(next.id);
     if(!allowed(m)){pump();return;}
+    const voice=localVoice(m.name);if(!voice){disable("Sem voz local pt-BR disponível. Nenhum texto foi enviado para voz externa.");return;}
+    const profile=voiceProfileFor(m.name);
     const generation=session;
-    const u=new Utterance(m.text.trim());u.voice=voice;u.lang="pt-BR";
-    active=u;u.rate=1;u.volume=1;
+    const u=new Utterance(profile.label+" diz: "+m.text.trim());u.voice=voice;u.lang="pt-BR";
+    active=u;u.pitch=profile.pitch;u.rate=profile.rate;u.volume=1;
     u.onend=()=>{if(generation!==session||active!==u)return;active=null;ui();if(queue.length)pump();else setStatus(enabled?"Ouvindo novas respostas da equipe.":"Leitura concluída.");};
     u.onerror=()=>{if(generation!==session||active!==u)return;active=null;queue=[];enabled=false;setStatus("Não foi possível reproduzir a voz local. Toque para ligar novamente.");ui()};
     try{synth.speak(u);setStatus("Reproduzindo resposta de "+String(m.name||"assistente")+".")}catch{disable("O navegador não permitiu reproduzir a voz local.")}
@@ -63,8 +72,12 @@ export function createLocalVoiceMode({controls,messagesRoot,getUid,isAssistantVo
     if(enabled){for(const m of fresh){if(allowed(m)&&!queue.some(x=>x.id===m.id))queue.push({id:m.id});}pump();}
     decorate();ui();
   }
-  const visibility=()=>{if(d.hidden && enabled)disable("Voz desligada ao sair da tela. Ligue novamente para continuar.");};
+  // v18: NÃO desliga ao esconder/apagar a tela (pedido do Thiago). O navegador
+  // ainda pode pausar TTS em segundo plano; isso é limite do aparelho, testável.
+  const visibility=()=>{if(enabled)setStatus(d.hidden?"Voz ligada em segundo plano (o navegador pode pausar com a tela apagada).":"Ouvindo novas respostas da equipe.");};
   const voicesChanged=()=>{decorate();if(enabled&&!localVoice())disable("Voz local indisponível.");};
   d.addEventListener?.("visibilitychange",visibility);synth?.addEventListener?.("voiceschanged",voicesChanged);
-  return {update,reset,stop:disable,listen:manual,decorate,destroy(){reset();d.removeEventListener?.("visibilitychange",visibility);synth?.removeEventListener?.("voiceschanged",voicesChanged);wrap.remove();}};
+  // Thiago falando/gravando: para a leitura na hora e descarta a fila, sem desligar o modo voz.
+  function interruptForUser(){if(active||queue.length){cancelQueue();setStatus("Leitura pausada enquanto você fala.");}ui();}
+  return {update,reset,stop:disable,listen:manual,decorate,interruptForUser,isEnabled:()=>enabled,destroy(){reset();d.removeEventListener?.("visibilitychange",visibility);synth?.removeEventListener?.("voiceschanged",voicesChanged);wrap.remove();}};
 }
