@@ -176,7 +176,7 @@
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v18</b> · candidata p/ teste no celular</p>
+  <p>Soluções Digitais · Central da parceria · <b>v19</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -795,9 +795,14 @@ function checkNotifications(list){
 }
 function checkAuthAlert(list,decisoes){
   const box=$("authAlert");if(!me||me.role!=="gestor"){box.classList.add("hidden");return;}
-  const pend=list.filter(m=>(m.text||"").startsWith("[AUTORIZAR]")&&!decisoes[m.id]);
-  const esperando=list.filter(m=>authenticatedMembers[m.uid]?.role==="assistente"&&/aguardando (sua )?autoriza|preciso da sua autoriza|AUTORIZA[ÇC][ÃA]O PENDENTE/i.test(m.text||""));
-  const alvo=pend[pend.length-1]||esperando[esperando.length-1];
+  // v19: banner só por cartão [AUTORIZAR] recente, sem decisão e sem fala
+  // posterior do gestor. Texto antigo/solto ("preciso da sua autorização")
+  // nunca dispara o banner — Thiago já autorizou as ações do Live.
+  const agora=Date.now(), JANELA=2*60*60*1000;
+  const pend=list.filter(m=>(m.text||"").startsWith("[AUTORIZAR]")&&!decisoes[m.id]
+    && typeof m.ts==="number" && agora-m.ts<=JANELA && m.ts<=agora+5*60*1000
+    && !list.some(x=>x.uid===myUid && typeof x.ts==="number" && x.ts>m.ts));
+  const alvo=pend[pend.length-1];
   if(!alvo){box.classList.add("hidden");box.textContent="";return;}
   box.innerHTML="⚠️ Thiago, preciso da sua autorização<small>"+esc(alvo.name||"assistente")+" está esperando você aqui no Centro. Toque para ir ao pedido.</small>";
   box.classList.remove("hidden");
