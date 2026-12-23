@@ -165,6 +165,8 @@
   .central-local-voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
   body:not(.tab-chat) .central-local-voice{display:none}
   .central-local-voice span{font-size:12px;max-width:100%}
+  #authAlert{position:sticky;top:8px;z-index:9;background:#b45309;color:#fff;border:3px solid #fbbf24;border-radius:14px;padding:14px;margin:10px 0;font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+  #authAlert small{display:block;font-weight:600;font-size:13px;margin-top:4px}
   .msg .body[data-collapsed="true"]{max-height:12em;overflow:hidden;mask-image:linear-gradient(#000 90%,transparent)}
   body.tab-chat main,body.chat-has-attachments.tab-chat main{padding-bottom:calc(var(--central-composer-space,230px) + 22px)}
   #navBtns{bottom:calc(var(--central-composer-space,230px) + 12px)}
@@ -174,7 +176,7 @@
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v17</b></p>
+  <p>Soluções Digitais · Central da parceria · <b>v18</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -239,6 +241,8 @@
       <div class="row">
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
+        <button type="button" class="ghost" id="btnOpenMuzi">💙 Abrir Muzi (copia o chamado)</button>
+        <a href="https://chatgpt.com/?q=chat%20%E2%80%94%20te%20chamei%20no%20Centro%20thIAguinho%2C%20entra%20l%C3%A1" target="_blank" rel="noopener"><button type="button" class="ghost">💚 Abrir thIAguinho</button></a>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
       </div>
     <p class="mut" style="margin-top:14px"><b>Ferramentas reais</b> — os editores abrem no navegador. Pedidos de IA abrem apenas o rascunho do chat:</p>
@@ -288,6 +292,7 @@
       <button type="button" class="ghost small hidden" id="btnCancelSelection">Cancelar seleção</button>
       <p class="mut chat-copy-note" id="chatCopyStatus" role="status" aria-live="polite"></p>
     </div>
+    <div id="authAlert" class="hidden" role="alert" tabindex="0"></div>
     <div id="msgs" aria-live="polite"></div>
     <dialog id="chatCopyDialog">
       <strong>Cópia manual</strong>
@@ -308,6 +313,9 @@
       <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.txt,.pdf,.zip,.apk,.json,.md">
       <button class="ghost small" id="btnChatMax" type="button">🗖 Maximizar chat</button>
       <button class="ghost small" id="btnChatMin" type="button">🗕 Minimizar</button>
+      <button class="ghost small" id="btnNotify" type="button">🔔 Ativar notificações</button>
+      <button class="ghost small" id="btnWake" type="button" aria-pressed="false">🔆 Manter ativo</button>
+      <button class="ghost small" id="btnAutoSend" type="button" aria-pressed="false">🎤➤ Auto-enviar: não</button>
       <span class="mut" id="sendErr"></span>
     </div>
     <p class="hidden" id="chatAttachmentHint" role="status">Anexos no rascunho. Nada é enviado até você tocar em Enviar.</p>
@@ -410,7 +418,7 @@ let authenticatedMembers={}, expandedMessages=new Set();
 function readKey(){return CHAT_KEY_PREFIX+encodeURIComponent(ROOM)+":"+encodeURIComponent(myUid||"");}
 function canUseChat(){return Boolean(me && me.active===true && myUid && !$("room").classList.contains("hidden"));}
 const voz=createLocalVoiceMode({controls:$("composer").querySelector(".toolbar"),messagesRoot:$("msgs"),getUid:()=>myUid,
-  canUse:()=>canUseChat() && document.body.classList.contains("tab-chat"),
+  canUse:()=>canUseChat(),
   isAssistantVoice:m=>authenticatedMembers[m.uid]?.role==="assistente" && authenticatedMembers[m.uid]?.active===true});
 function getStoredWatermark(){
   try{const raw=localStorage.getItem(readKey());return raw===null?null:normalizeWatermark(JSON.parse(raw));}
@@ -436,8 +444,7 @@ function refreshBadge(){
 }
 document.addEventListener("central-tab-change",event=>{
   refreshBadge();
-  if(event.detail?.tab==="tab-chat") voz.update(lastMessages);
-  else voz.reset();
+  voz.update(lastMessages); // v18: voz segue fora da aba Chat e em segundo plano
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBadge();});
 window.addEventListener("storage",event=>{if(event.key===readKey() && myUid)refreshBadge();});
@@ -599,12 +606,14 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec=null, ouvindo=false;
 $("btnMic").onclick=()=>{
   if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome."; return; }
+  voz.interruptForUser(); // Thiago falando: ninguém lê por cima
   if(ouvindo){ rec.stop(); return; }
   rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=true;
   let base=$("text").value;
   rec.onresult=e=>{ let f="",i=""; for(const r of e.results){ if(r.isFinal) f+=r[0].transcript; else i+=r[0].transcript; }
     $("text").value=(base+" "+f+i).trim(); };
-  rec.onend=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; };
+  rec.onend=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar";
+    if(autoSendVoice && $("text").value.trim()) $("btnSend").click(); };
   rec.onerror=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; $("sendErr").textContent="Não consegui ouvir. Permita o microfone."; };
   ouvindo=true; $("btnMic").textContent="⏹ Parar"; rec.start();
 };
@@ -746,10 +755,58 @@ $("text").addEventListener("keydown",e=>{
   if(e.key==="Enter" && !e.shiftKey){e.preventDefault();$("btnSend").click();}
 });
 
+// ===== v18: notificações locais, manter ativo, chamado externo, alerta de autorização =====
+let autoSendVoice=false;try{autoSendVoice=localStorage.getItem("centro:auto-send-voice")==="1";}catch(e){}
+function paintAutoSend(){$("btnAutoSend").textContent="🎤➤ Auto-enviar: "+(autoSendVoice?"sim":"não");$("btnAutoSend").setAttribute("aria-pressed",String(autoSendVoice));}
+paintAutoSend();
+$("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
+$("btnOpenMuzi").onclick=async()=>{
+  // Melhor esforço honesto: o Centro não abre esta conversa do Muse sozinho.
+  // Copia o chamado pronto e abre o Muse; Thiago cola e envia (vale como "chat").
+  try{await navigator.clipboard.writeText("chat — te chamei no Centro thIAguinho, entra lá");}catch(e){}
+  window.open("https://muse.ai","_blank","noopener");
+};
+let wakeLock=null,wakeWanted=false;
+async function acquireWake(){if(!wakeWanted||document.hidden||!("wakeLock" in navigator))return;
+  try{wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;});}catch(e){}}
+$("btnWake").onclick=async()=>{wakeWanted=!wakeWanted;$("btnWake").setAttribute("aria-pressed",String(wakeWanted));
+  $("btnWake").textContent=wakeWanted?"🔆 Ativo (toque p/ soltar)":"🔆 Manter ativo";
+  if(wakeWanted)await acquireWake();else if(wakeLock){try{await wakeLock.release();}catch(e){}wakeLock=null;}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)acquireWake();});
+function paintNotify(){const b=$("btnNotify");if(!("Notification" in window)){b.textContent="🔔 Sem notificação neste navegador";b.disabled=true;return;}
+  b.textContent=Notification.permission==="granted"?"🔔 Notificações ligadas":(Notification.permission==="denied"?"🔔 Notificação bloqueada no navegador":"🔔 Ativar notificações");}
+paintNotify();
+$("btnNotify").onclick=async()=>{if(!("Notification" in window))return;
+  try{await Notification.requestPermission();}catch(e){}paintNotify();
+  if(Notification.permission==="granted")notifyLocal("Centro thIAguinho","Notificação local ligada. Sem API paga: avisa com o Centro aberto/recente; com a tela apagada o navegador pode pausar — teste no seu celular.");};
+async function notifyLocal(title,body){if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:"centro-thiaguinho",renotify:true});return;}}catch(e){}
+  try{new Notification(title,{body,tag:"centro-thiaguinho"});}catch(e){}}
+let notifySeen=null;
+function checkNotifications(list){
+  const ids=new Set(list.map(m=>m.id));
+  if(notifySeen===null){notifySeen=ids;return;} // histórico não notifica
+  for(const m of list){if(notifySeen.has(m.id)||m.uid===myUid)continue;
+    const isAssistant=authenticatedMembers[m.uid]?.role==="assistente";
+    if(isAssistant && (document.hidden||!document.hasFocus()))
+      notifyLocal("Centro · "+(m.name||"assistente"),String(m.text||"").replace(/^\[AUTORIZAR\]\s*/,"⚠️ Precisa da sua autorização: ").slice(0,140));}
+  notifySeen=ids;
+}
+function checkAuthAlert(list,decisoes){
+  const box=$("authAlert");if(!me||me.role!=="gestor"){box.classList.add("hidden");return;}
+  const pend=list.filter(m=>(m.text||"").startsWith("[AUTORIZAR]")&&!decisoes[m.id]);
+  const esperando=list.filter(m=>authenticatedMembers[m.uid]?.role==="assistente"&&/aguardando (sua )?autoriza|preciso da sua autoriza|AUTORIZA[ÇC][ÃA]O PENDENTE/i.test(m.text||""));
+  const alvo=pend[pend.length-1]||esperando[esperando.length-1];
+  if(!alvo){box.classList.add("hidden");box.textContent="";return;}
+  box.innerHTML="⚠️ Thiago, preciso da sua autorização<small>"+esc(alvo.name||"assistente")+" está esperando você aqui no Centro. Toque para ir ao pedido.</small>";
+  box.classList.remove("hidden");
+  box.onclick=()=>{document.querySelector('[data-msg-id="'+encodeURIComponent(alvo.id)+'"]')?.scrollIntoView({behavior:"smooth",block:"center"});};
+}
 onAuthStateChanged(auth, user => {
   voz.reset();authenticatedMembers={};expandedMessages.clear();
   clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
-  readWatermark=null;historyLoaded=false;lastMessages=[];stopSelection();clearAttachments();
+  readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();
   $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
   $("chatCopyStatus").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
   $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
@@ -830,7 +887,7 @@ function startRoom(){
          <div class="msg-actions">${expandBtn}<button type="button" class="ghost small" data-copy-message>Copiar</button><button type="button" class="ghost small hidden" data-select-message aria-pressed="false">Selecionar</button></div>
          ${botoes}${selo}
        </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
-    updateSelectionUI();voz.update(lastMessages);
+    updateSelectionUI();voz.update(lastMessages);checkAuthAlert(list,decisoes);checkNotifications(list);
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
       if(!confirm("Apagar esta mensagem da sala?")) return;
       try{ await set(ref(db, ROOM+"/messages/"+b.dataset.del), null); }
