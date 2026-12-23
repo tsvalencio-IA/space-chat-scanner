@@ -179,12 +179,16 @@
   #morePanel .toolbar{flex-wrap:wrap}
   details.mais summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--mut)}
   .topnav{display:none!important}
+  /* v21: estado ouvindo bem visivel no botao grande */
+  #btnCallBoth.ouvindo,.btn-call-both.ouvindo{background:#dc2626!important;color:#fff!important;animation:pulsa 1s infinite}
+  @keyframes pulsa{50%{opacity:.65}}
+  #sendErr{flex:1 0 100%;font-size:15px;font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v20</b> · candidata p/ teste no celular</p>
+  <p>Soluções Digitais · Central da parceria · <b>v21</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -246,7 +250,7 @@
     <div class="card" id="console">
       <strong>🖥️ Console da parceria</strong>
       <p class="mut">Trabalhamos juntos aqui: Central de projetos, chat, autorização e atalhos.</p>
-      <button type="button" class="btn-call-both" data-call-both>📣 Chamar os dois</button>
+      <button type="button" class="btn-call-both" data-call-both>📣 Chamar os dois — toque e fala</button>
       <details class="mais"><summary>⋯ Mais</summary><div class="row">
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
@@ -315,7 +319,7 @@
 <div id="composer" class="hidden">
   <div class="inner">
     <div class="toolbar" style="margin-bottom:8px">
-      <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois</button>
+      <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois — toque e fala</button>
       <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
       <span class="mut" id="sendErr"></span>
     </div>
@@ -618,20 +622,48 @@ document.querySelectorAll("[data-mention]").forEach(b=>b.onclick=()=>{
 });
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec=null, ouvindo=false;
-$("btnMic").onclick=()=>{
-  if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome."; return; }
+// v21: 1 toque fala, pausa (ou 2o toque no botao grande) envia.
+// Causa do v20: continuous=true nunca encerrava sozinho no Android e o
+// "Parar" ficava escondido no Mais; focus() abria o teclado por cima.
+let rec=null, ouvindo=false, callBothMode=false, micFinal="", micBase="", micError="", micTimer=null;
+function spokenText(){return $("text").value.replace(/@Muzi/g,"").replace(/@thIAguinho/g,"").trim();}
+function paintMic(){
+  document.querySelectorAll("[data-call-both]").forEach(b=>{
+    b.textContent=ouvindo?"🔴 Ouvindo… toque pra enviar":"📣 Chamar os dois — toque e fala";
+    b.classList.toggle("ouvindo",ouvindo);});
+  $("btnMic").textContent=ouvindo?"⏹ Parar e enviar":"🎤 Falar";
+}
+function finishMic(send){
+  clearTimeout(micTimer); ouvindo=false; paintMic();
+  const both=callBothMode; callBothMode=false;
+  if(send && spokenText()){ $("sendErr").textContent="Enviando pros dois…"; $("btnSend").click(); }
+  else if(send){ $("sendErr").textContent="Não ouvi nada. Toque em Chamar os dois e fala de novo."; }
+}
+function startMic(both){
+  if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome e digite aqui."; $("text").focus(); return; }
+  if(ouvindo){ try{rec.stop();}catch(e){finishMic(true);} return; } // 2o toque: para e envia
   voz.interruptForUser(); // Thiago falando: ninguém lê por cima
-  if(ouvindo){ rec.stop(); return; }
-  rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=true;
-  let base=$("text").value;
-  rec.onresult=e=>{ let f="",i=""; for(const r of e.results){ if(r.isFinal) f+=r[0].transcript; else i+=r[0].transcript; }
-    $("text").value=(base+" "+f+i).trim(); };
-  rec.onend=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar";
-    if(autoSendVoice && $("text").value.trim()) $("btnSend").click(); };
-  rec.onerror=()=>{ ouvindo=false; $("btnMic").textContent="🎤 Falar"; $("sendErr").textContent="Não consegui ouvir. Permita o microfone."; };
-  ouvindo=true; $("btnMic").textContent="⏹ Parar"; rec.start();
-};
+  callBothMode=!!both; micError=""; micFinal=""; micBase=$("text").value.trim();
+  rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  rec.onresult=e=>{ let interim=""; micFinal="";
+    for(const r of e.results){ if(r.isFinal) micFinal+=r[0].transcript; else interim+=r[0].transcript; }
+    const heard=(micFinal+" "+interim).trim();
+    $("text").value=(micBase+" "+heard).trim();
+    $("sendErr").textContent="🔴 Ouvindo: "+(heard||"fala agora…");
+    if(micFinal.trim()){ clearTimeout(micTimer); micTimer=setTimeout(()=>{try{rec.stop();}catch(e){}},700); } };
+  rec.onerror=e=>{ micError=(e&&e.error)||"erro"; };
+  rec.onend=()=>{
+    if(micError==="not-allowed"||micError==="service-not-allowed"){
+      finishMic(false);
+      $("sendErr").textContent="Microfone bloqueado. Toque no cadeado do Chrome e permita o microfone, depois toque em Chamar os dois.";
+      return; }
+    finishMic(callBothMode||autoSendVoice); };
+  ouvindo=true; paintMic();
+  $("sendErr").textContent="🔴 Ouvindo… fala agora. Pausou, envia sozinho. Toque de novo pra enviar já.";
+  try{ rec.start(); }catch(e){ ouvindo=false; callBothMode=false; paintMic();
+    $("sendErr").textContent="Microfone não abriu. Toque em Chamar os dois de novo."; }
+}
+$("btnMic").onclick=()=>startMic(false);
 // Arquivos escolhidos e imagens coladas passam pelo mesmo rascunho.
 function removeAttachment(entry){
   const i=stagedFiles.indexOf(entry);if(i<0)return;
@@ -774,16 +806,17 @@ $("text").addEventListener("keydown",e=>{
 let autoSendVoice=false;try{autoSendVoice=localStorage.getItem("centro:auto-send-voice")==="1";}catch(e){}
 function paintAutoSend(){$("btnAutoSend").textContent="🎤➤ Auto-enviar: "+(autoSendVoice?"sim":"não");$("btnAutoSend").setAttribute("aria-pressed",String(autoSendVoice));}
 paintAutoSend();
-// v20: botão único — chama os dois, liga auto-enviar e abre o microfone
+// v21: botão único — chama os dois, liga auto-enviar e abre o microfone
 $("btnMore").onclick=()=>{const p=$("morePanel"),open=p.classList.toggle("hidden")===false;$("btnMore").setAttribute("aria-expanded",String(open));$("btnMore").textContent=open?"✕ Fechar":"⋯ Mais";};
 document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
   document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
+  if(ouvindo){ startMic(true); return; } // 2o toque no botao grande: para e envia
   const t=$("text");
   if(!t.value.includes("@Muzi")) t.value="@Muzi @thIAguinho "+t.value;
   else if(!t.value.includes("@thIAguinho")) t.value=t.value.replace("@Muzi","@Muzi @thIAguinho");
   if(!autoSendVoice){autoSendVoice=true;try{localStorage.setItem("centro:auto-send-voice","1");}catch(e){}paintAutoSend();}
-  t.focus();
-  if(!ouvindo) $("btnMic").click();
+  // v21: SEM t.focus() — teclado abria por cima do compositor no celular.
+  startMic(true);
 });
 $("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
 $("btnOpenMuzi").onclick=async()=>{
