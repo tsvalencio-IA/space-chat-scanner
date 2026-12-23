@@ -171,12 +171,20 @@
   body.tab-chat main,body.chat-has-attachments.tab-chat main{padding-bottom:calc(var(--central-composer-space,230px) + 22px)}
   #navBtns{bottom:calc(var(--central-composer-space,230px) + 12px)}
   @media(max-width:640px){.msg{max-width:100%;width:fit-content}.centro-settings summary{font-size:12px}.chat-selection-bar{position:static}#composer textarea{flex:1 1 0;min-width:0}#composer .toolbar button{font-size:12px;padding:6px 8px}#navBtns button{height:32px;width:32px}#navBtns{gap:4px}}
+/* v20: um botão só pra chamar os dois; resto em Mais */
+  #btnCallBoth{flex:1;font-size:18px;padding:16px 18px;border-radius:99px}
+  .btn-call-both{font-size:17px;padding:15px 20px;border-radius:99px;width:100%}
+  #btnMore{border-radius:99px;padding:14px 18px}
+  #morePanel{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  #morePanel .toolbar{flex-wrap:wrap}
+  details.mais summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--mut)}
+  .topnav{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v19</b> · candidata p/ teste no celular</p>
+  <p>Soluções Digitais · Central da parceria · <b>v20</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -238,7 +246,8 @@
     <div class="card" id="console">
       <strong>🖥️ Console da parceria</strong>
       <p class="mut">Trabalhamos juntos aqui: Central de projetos, chat, autorização e atalhos.</p>
-      <div class="row">
+      <button type="button" class="btn-call-both" data-call-both>📣 Chamar os dois</button>
+      <details class="mais"><summary>⋯ Mais</summary><div class="row">
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
         <button type="button" class="ghost" id="btnOpenMuzi">💙 Abrir Muzi (copia o chamado)</button>
@@ -259,7 +268,7 @@
         <button class="ghost small" data-tool="criar um avatar falante">🗣️ Pedir avatar</button>
         <button class="ghost small" data-tool="trabalhar no scanner OBD">🔧 Scanner</button>
         <button class="ghost small" data-tool="editar um vídeo (cortes, legenda, trilha)">✂️ Pedir edição de vídeo</button>
-      </div>
+      </div></details>
     </div>
     <div class="card hidden" id="game" aria-hidden="true">
       <strong>🎮 Jogo da Velha da parceria</strong>
@@ -306,6 +315,12 @@
 <div id="composer" class="hidden">
   <div class="inner">
     <div class="toolbar" style="margin-bottom:8px">
+      <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois</button>
+      <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
+      <span class="mut" id="sendErr"></span>
+    </div>
+    <div id="morePanel" class="hidden">
+    <div class="toolbar" id="moreToolbar" style="margin-bottom:8px">
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
       <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
@@ -316,7 +331,7 @@
       <button class="ghost small" id="btnNotify" type="button">🔔 Ativar notificações</button>
       <button class="ghost small" id="btnWake" type="button" aria-pressed="false">🔆 Manter ativo</button>
       <button class="ghost small" id="btnAutoSend" type="button" aria-pressed="false">🎤➤ Auto-enviar: não</button>
-      <span class="mut" id="sendErr"></span>
+    </div>
     </div>
     <p class="hidden" id="chatAttachmentHint" role="status">Anexos no rascunho. Nada é enviado até você tocar em Enviar.</p>
     <div id="chatAttachments" class="hidden" aria-label="Anexos do rascunho"></div>
@@ -417,7 +432,7 @@ const CHAT_KEY_PREFIX="centro:chat-read:v1:";
 let authenticatedMembers={}, expandedMessages=new Set();
 function readKey(){return CHAT_KEY_PREFIX+encodeURIComponent(ROOM)+":"+encodeURIComponent(myUid||"");}
 function canUseChat(){return Boolean(me && me.active===true && myUid && !$("room").classList.contains("hidden"));}
-const voz=createLocalVoiceMode({controls:$("composer").querySelector(".toolbar"),messagesRoot:$("msgs"),getUid:()=>myUid,
+const voz=createLocalVoiceMode({controls:$("moreToolbar"),messagesRoot:$("msgs"),getUid:()=>myUid,
   canUse:()=>canUseChat(),
   isAssistantVoice:m=>authenticatedMembers[m.uid]?.role==="assistente" && authenticatedMembers[m.uid]?.active===true});
 function getStoredWatermark(){
@@ -759,6 +774,17 @@ $("text").addEventListener("keydown",e=>{
 let autoSendVoice=false;try{autoSendVoice=localStorage.getItem("centro:auto-send-voice")==="1";}catch(e){}
 function paintAutoSend(){$("btnAutoSend").textContent="🎤➤ Auto-enviar: "+(autoSendVoice?"sim":"não");$("btnAutoSend").setAttribute("aria-pressed",String(autoSendVoice));}
 paintAutoSend();
+// v20: botão único — chama os dois, liga auto-enviar e abre o microfone
+$("btnMore").onclick=()=>{const p=$("morePanel"),open=p.classList.toggle("hidden")===false;$("btnMore").setAttribute("aria-expanded",String(open));$("btnMore").textContent=open?"✕ Fechar":"⋯ Mais";};
+document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
+  document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
+  const t=$("text");
+  if(!t.value.includes("@Muzi")) t.value="@Muzi @thIAguinho "+t.value;
+  else if(!t.value.includes("@thIAguinho")) t.value=t.value.replace("@Muzi","@Muzi @thIAguinho");
+  if(!autoSendVoice){autoSendVoice=true;try{localStorage.setItem("centro:auto-send-voice","1");}catch(e){}paintAutoSend();}
+  t.focus();
+  if(!ouvindo) $("btnMic").click();
+});
 $("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
 $("btnOpenMuzi").onclick=async()=>{
   // Melhor esforço honesto: o Centro não abre esta conversa do Muse sozinho.
