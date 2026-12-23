@@ -130,7 +130,7 @@
 <body>
 <header>
   <h1>Centro thIAguinho</h1>
-  <p>Soluções Digitais · Central da parceria · <b>v15</b></p>
+  <p>Soluções Digitais · Central da parceria · <b>v16</b></p>
   <button id="btnTheme" class="ghost small" type="button">☀️ Tema claro</button>
   <div class="row" style="margin-top:8px">
     <button class="ghost small" data-layout="">🔵 Azul</button>
@@ -177,8 +177,8 @@
       <h2>Uma equipe.<br>Muitos projetos.</h2>
       <p>Ideias, decisões e entregas no mesmo lugar. Você continua no comando.</p>
       <div class="row">
-        <a href="#msgs"><button type="button" style="background:#4ade80;color:#052e22;box-shadow:none">Abrir conversa</button></a>
-        <a href="#central"><button type="button" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.5)">Explorar projetos</button></a>
+        <button type="button" data-goto="tab-chat" style="background:#4ade80;color:#052e22;box-shadow:none">Abrir conversa</button>
+        <button type="button" data-goto="tab-projetos" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.5)">Explorar projetos</button>
       </div>
     </section>
     <div class="stats">
@@ -296,6 +296,7 @@ document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
   scrollTo({top:0,behavior:'smooth'});
 });
 document.body.classList.add('tab-inicio');
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]').click());
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
