@@ -5,7 +5,7 @@ on:
     paths:
       - index.html
       - tests/central-v33-browser.py
-      - .github/workflows/central-v33-design.yml
+      - .github/workflows/central-v33-reply.yml
 permissions:
   contents: read
 jobs:
