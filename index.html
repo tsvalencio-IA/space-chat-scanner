@@ -485,6 +485,9 @@ body.composer-min #replyPreview{display:none!important}
 #agentPresence .presence-agent i[data-state=monitoring]{background:#22c55e;border-color:#86efac;box-shadow:0 0 7px #22c55e}
 #agentPresence .presence-agent small{grid-column:2;color:var(--mut);font-size:10px;line-height:1.2}
 #presenceToggle{min-height:34px;font-size:11px}#presenceError{font-size:11px;color:var(--mut)}
+/* Indicador de digitação: somente ao lado dos LEDs já existentes. */
+.typing-signal{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:11px;font-weight:900;line-height:1;color:var(--cyan);margin-inline:3px;letter-spacing:1px;white-space:nowrap}
+.typing-signal.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -530,8 +533,8 @@ body.composer-min #replyPreview{display:none!important}
       <p class="mut">Enviar uma menção a <b>@thIAguinho</b> ou <b>@Muzi</b> registra o pedido na sala. A resposta depende do assistente estar acompanhando. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
     </div>
     <div id="agentPresence" class="hidden" aria-label="Presença dos assistentes">
-      <span class="presence-agent"><i data-presence-led="thIAguinho" aria-hidden="true"></i><span>thIAguinho</span><small data-presence-text="thIAguinho">Sem confirmação</small></span>
-      <span class="presence-agent"><i data-presence-led="Muzi" aria-hidden="true"></i><span>Muzi</span><small data-presence-text="Muzi">Sem confirmação</small></span>
+      <span class="presence-agent"><i data-presence-led="thIAguinho" aria-hidden="true"></i><span><span class="typing-signal hidden" data-typing-name="thIAguinho" role="img" aria-label="Digitando agora" title="Digitando agora">···</span>thIAguinho</span><small data-presence-text="thIAguinho">Sem confirmação</small></span>
+      <span class="presence-agent"><i data-presence-led="Muzi" aria-hidden="true"></i><span><span class="typing-signal hidden" data-typing-name="Muzi" role="img" aria-label="Digitando agora" title="Digitando agora">···</span>Muzi</span><small data-presence-text="Muzi">Sem confirmação</small></span>
       <button type="button" class="ghost small hidden" id="presenceToggle">Iniciar acompanhamento</button>
       <span id="presenceError" class="hidden" role="status"></span>
     </div>
@@ -1218,7 +1221,7 @@ $("btnSend").onclick = async () => {
   const replySent=()=>{if(replyId){replyId=null;if(stillAllowed())clearReply();}};
   const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
   let signalPromise=Promise.resolve("not_requested");
-  sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;renderReplyPreview();
+  clearTyping();sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;renderReplyPreview();
   $("sendErr").textContent="";renderAttachments();
   try{
     if(text){
@@ -1387,13 +1390,59 @@ onAuthStateChanged(auth, user => {
 
 
 let presenceLeases={}, presenceConnected=false, presenceOffset=null, presenceReadable=false,presenceTimer=0,presencePending=false,presenceUnsubs=[];
+// Estado transitório de digitação, independente do LED de acompanhamento.
+// Não registra conteúdo, histórico, teclas, menções nem simula o trabalho de IA.
+const TYPING_TTL=6500,TYPING_WRITE_INTERVAL=1800;
+let typingLeases={},typingReadable=false,typingTimer=0,typingOwnActive=false,typingLastWrite=0,typingWriteId=0;
+function resetTyping(){
+ clearTimeout(typingTimer);typingTimer=0;typingLeases={};typingReadable=false;typingOwnActive=false;typingLastWrite=0;typingWriteId++;
+ document.querySelectorAll(".typing-signal").forEach(el=>el.classList.add("hidden"));
+}
+function paintTyping(){
+ clearTimeout(typingTimer);typingTimer=0;
+ const usable=canUseChat()&&presenceConnected&&typingReadable&&Number.isFinite(presenceOffset);
+ const now=Date.now()+(presenceOffset??0);let deadline=Infinity;
+ if(!usable){typingOwnActive=false;typingLastWrite=0;}
+ for(const el of document.querySelectorAll(".typing-signal")){
+  const uid=el.dataset.typingUid||Object.keys(authenticatedMembers).find(key=>authenticatedMembers[key]?.name===el.dataset.typingName&&authenticatedMembers[key]?.role==="assistente");
+  const member=uid?authenticatedMembers[uid]:null,lease=uid?typingLeases[uid]:null;
+  const active=Boolean(usable&&member?.active===true&&(member.role==="gestor"||member.role==="assistente")&&lease?.active===true&&Number.isFinite(lease.ts)&&lease.ts<=now+2000&&now-lease.ts<TYPING_TTL);
+  el.classList.toggle("hidden",!active);
+  if(active)deadline=Math.min(deadline,lease.ts+TYPING_TTL);
+ }
+ if(Number.isFinite(deadline))typingTimer=setTimeout(paintTyping,Math.max(16,deadline-now+10));
+}
+function writeTyping(active){
+ if(!canUseChat()||!presenceConnected||!typingReadable||!Number.isFinite(presenceOffset)||!["gestor","assistente"].includes(me.role))return;
+ const uid=myUid,epoch=chatSession,op=++typingWriteId;
+ // Timestamp estimado do servidor no instante da ação, não geração ao reconectar:
+ // uma gravação atrasada além da janela é rejeitada ou exibida como vencida.
+ const ts=Math.floor(Date.now()+presenceOffset);
+ typingOwnActive=active;typingLastWrite=active?Date.now():0;
+ set(ref(db,ROOM+"/typing/"+uid),{active,ts}).catch(()=>{
+  if(epoch===chatSession&&op===typingWriteId){typingOwnActive=false;typingLastWrite=0;}
+ });
+}
+function clearTyping(){
+ if(!typingOwnActive)return;
+ typingOwnActive=false;typingLastWrite=0;
+ writeTyping(false);
+}
+$("text").addEventListener("input",()=>{
+ if(!canUseChat()||sending||!document.body.classList.contains("tab-chat"))return;
+ if(!$("text").value.trim()){clearTyping();return;}
+ if(!typingOwnActive||Date.now()-typingLastWrite>=TYPING_WRITE_INTERVAL)writeTyping(true);
+});
+$("text").addEventListener("blur",clearTyping);
+document.addEventListener("central-tab-change",e=>{if(e.detail?.tab!=="tab-chat")clearTyping();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTyping();});
 function resetPresence(){
- presenceUnsubs.forEach(u=>{try{u();}catch(e){}});presenceUnsubs=[];
+ resetTyping();presenceUnsubs.forEach(u=>{try{u();}catch(e){}});presenceUnsubs=[];
   clearTimeout(presenceTimer);presenceTimer=0;presenceLeases={};presenceConnected=false;presenceOffset=null;presenceReadable=false;presencePending=false;
   $("agentPresence").classList.add("hidden");$("presenceToggle").classList.add("hidden");$("presenceRenew")?.classList.add("hidden");$("presenceError").classList.add("hidden");
 }
 function paintPresence(){
- clearTimeout(presenceTimer);presenceTimer=0;
+ paintTyping();clearTimeout(presenceTimer);presenceTimer=0;
  const bar=$("agentPresence"),toggle=$("presenceToggle");
  if(!canUseChat()){bar.classList.add("hidden");return;}
  bar.classList.remove("hidden");
@@ -1433,7 +1482,8 @@ function subscribePresence(){
  const offC=onValue(ref(db,".info/connected"),snap=>{if(current()){presenceConnected=snap.val()===true;paintPresence();}},()=>{presenceConnected=false;paintPresence();});
  const offT=onValue(ref(db,".info/serverTimeOffset"),snap=>{if(current()){presenceOffset=typeof snap.val()==="number"?snap.val():null;paintPresence();}},()=>{presenceOffset=null;paintPresence();});
  const offL=onValue(ref(db,ROOM+"/assistantPresence"),snap=>{if(current()){presenceReadable=true;presenceLeases=snap.val()||{};paintPresence();}},()=>{if(current()){presenceReadable=false;presenceLeases={};paintPresence();}});
- presenceUnsubs.push(offC,offT,offL);
+ const offTyping=onValue(ref(db,ROOM+"/typing"),snap=>{if(current()){typingReadable=true;typingLeases=snap.val()||{};paintTyping();}},()=>{if(current()){typingReadable=false;typingLeases={};paintTyping();}});
+ presenceUnsubs.push(offC,offT,offL,offTyping);
 }
 
 let roomStarted=false;
@@ -1446,9 +1496,10 @@ function startRoom(){
       .map(([uid,m])=>{
         const btn = (me.role==="gestor" && uid!==myUid)
           ? `<button class="ghost small" data-pause="${uid}" data-active="${m.active===true}">${m.active===true?"Pausar":"Reativar"}</button>` : "";
-        return `<div class="member"><span><span class="dot ${m.active===true?"":"off"}"></span><b>${esc(m.name)}</b>
+        return `<div class="member"><span><span class="dot ${m.active===true?"":"off"}"></span><span class="typing-signal hidden" data-typing-uid="${esc(uid)}" role="img" aria-label="Digitando agora" title="Digitando agora">···</span><b>${esc(m.name)}</b>
           <span class="mut">${m.role==="gestor"?"gestor":"assistente"}${m.active===true?"":" · pausado"}</span></span>${btn}</div>`;
       }).join("");
+    paintTyping();
     document.querySelectorAll("[data-pause]").forEach(b=>b.onclick=async()=>{
       const uid=b.dataset.pause, cur=b.dataset.active==="true";
       const m=(snap.val()||{})[uid]; if(!m) return;
