@@ -1,0 +1,9 @@
+# Central thIAguinho Android • candidata 0.1
+Aplicativo Android nativo experimental (min Android 8). Usa a conta da sala existente, sem criar conta nova; o aplicativo não armazena senha em texto. Não modifica a Central web, regras do banco ou integrações. A configuração Firebase é a configuração pública do cliente web, não uma chave administrativa; a sessão é gerida pelo SDK oficial.
+- Abrir Central web: console e demais ferramentas existentes. O APK é companheiro nativo da sala, não réplica integral do console.
+- Iniciar Live em primeiro plano: serviço Android mediaPlayback, notificação contínua com Encerrar, leitura de novas mensagens de assistentes ativos, voz instalada (selecione e ouça a voz de cada assistente). Não reproduz histórico.
+- Botão flutuante: autorização explícita em Configurações, iniciar Live; arraste ou toque para iniciar ditado, selecione destinatário e envie após revisar. Nunca mantém microfone aberto em segundo plano.
+- A pausa durante ditado interrompe fala; reconhecimento de voz depende do serviço instalado. As vozes são locais quando disponíveis, classificadas via audição: Android não garante metadados de gênero.
+- O chamado thIAguinho usa a mesma rota já existente e identificador de mensagem com token temporário; resposta é o indicador de que acordou. Muzi não ganha integração automática com este APK.
+- A permissão de tela sobreposta não permite microfone escondido. Serviço pode ser parado pelo Android; há wake lock de 30min enquanto a sessão está ativa, sem promessa de entrega em Doze/Android OEM ou após suspensão do app.
+- Debug APK, não assinado para distribuição comercial. Testar em aparelho real: login, mensagens com tela ligada, abrir outro app, arrastar botão, ditar, apagar tela, receber resposta, conferir áudio, parar serviço. Não realizar automaticamente testes de escrita em produção.
