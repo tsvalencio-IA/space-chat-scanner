@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v31 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v32 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -329,12 +329,121 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
  #composer #btnSend{grid-row:2;grid-column:2;min-width:104px}
  body.central-keyboard #composer .primary-composer #btnCallBoth{font-size:13px;min-height:44px}
 }
+/* v32 — integração visual dos tokens do Template Oficial (Gemini).
+   Nenhum script, serviço, mídia, fonte externa ou simulação do template. */
+:root{
+ --ds-navy-950:#050b16; --ds-navy-900:#091326; --ds-navy-800:#10203b;
+ --ds-navy-700:#183056; --ds-cyan-500:#00b8f4; --ds-cyan-400:#38d2ff;
+ --ds-cyan-600:#0284c7; --ds-aqua-500:#14d9b0; --ds-aqua-400:#3eecc7; --ds-aqua-600:#0d9488;
+ --ds-bg:#060e1d; --ds-bg-radial:radial-gradient(ellipse 80% 50% at 75% -10%,rgba(0,184,244,.16),transparent 60%),radial-gradient(ellipse 60% 45% at 10% 100%,rgba(20,217,176,.08),transparent 55%);
+ --ds-surface-1:#0d1a30; --ds-surface-2:#132542; --ds-surface-3:#1b3257;
+ --ds-surface-glass:rgba(13,26,48,.96); --ds-border:rgba(136,182,232,.16); --ds-border-strong:rgba(0,184,244,.36);
+ --ds-text-1:#f0f6fc; --ds-text-2:#9eb4cf; --ds-text-3:#6c85a6;
+ --ds-accent:#00b8f4; --ds-accent-2:#14d9b0; --ds-accent-soft:rgba(0,184,244,.14); --ds-aqua-soft:rgba(20,217,176,.14);
+ --ds-success:#14d9b0; --ds-warning:#f5b041; --ds-danger:#f43f5e;
+ --ds-muzi:#38bdf8; --ds-thiaguinho:#14d9b0;
+ --ds-hero-bg:linear-gradient(135deg,#092544 0%,#0d365c 52%,#0c4d5e 100%);
+ --ds-bubble-mine:linear-gradient(135deg,#0b3a5c 0%,#0d4b63 100%); --ds-bubble-mine-border:rgba(20,217,176,.38);
+ --ds-shadow-sm:0 2px 10px rgba(0,0,0,.25); --ds-shadow-md:0 10px 30px rgba(2,8,22,.45);
+ --ds-radius-sm:10px; --ds-radius-md:16px; --ds-radius-lg:22px; --ds-radius-pill:999px;
+ --bg:var(--ds-bg); --card:var(--ds-surface-1); --card2:var(--ds-surface-2); --line:var(--ds-border);
+ --txt:var(--ds-text-1); --mut:var(--ds-text-2); --acc:var(--ds-accent); --acc2:var(--ds-accent-2);
+ --cyan:var(--ds-accent); --ok:var(--ds-success); --warn:var(--ds-warning); --tabbar-h:64px;
+}
+body.light{
+ color-scheme:light; --ds-bg:#f1f6fc; --ds-bg-radial:radial-gradient(ellipse 80% 50% at 80% -10%,rgba(0,148,214,.12),transparent 60%),radial-gradient(ellipse 60% 45% at 0% 100%,rgba(13,168,138,.08),transparent 55%);
+ --ds-surface-1:#fff; --ds-surface-2:#ecf3fa; --ds-surface-3:#dce9f7; --ds-surface-glass:rgba(255,255,255,.96);
+ --ds-border:rgba(34,78,123,.20); --ds-border-strong:rgba(2,132,199,.45);
+ --ds-text-1:#0b1e38; --ds-text-2:#46607d; --ds-text-3:#516984;
+ --ds-accent:#0284c7; --ds-accent-2:#0d9488; --ds-accent-soft:rgba(2,132,199,.11);
+ --ds-success:#0d9488; --ds-warning:#b45309; --ds-danger:#e11d48; --ds-muzi:#0284c7; --ds-thiaguinho:#0d9488;
+ --ds-hero-bg:linear-gradient(135deg,#092748,#0b416b 55%,#0d6272);
+ --ds-bubble-mine:linear-gradient(135deg,#e0f2fe,#ddf6f2);
+ --ds-shadow-sm:0 2px 10px rgba(11,30,56,.06); --ds-shadow-md:0 12px 28px rgba(11,30,56,.12);
+ --bg:var(--ds-bg); --card:var(--ds-surface-1); --card2:var(--ds-surface-2); --line:var(--ds-border); --txt:var(--ds-text-1); --mut:var(--ds-text-2); --cyan:var(--ds-accent);
+ --acc:var(--ds-accent); --acc2:var(--ds-accent-2); --ok:var(--ds-success); --warn:var(--ds-warning);
+}
+body.layout-verde{--acc:#16a34a;--acc2:#0ea5e9;--cyan:#14d9b0}
+body.layout-roxo{--acc:#9333ea;--acc2:#ec4899;--cyan:#c4b5fd}
+body.layout-laranja{--acc:#c2410c;--acc2:#ef4444;--cyan:#f59e0b}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;background:var(--ds-bg-radial),var(--bg);background-attachment:fixed;color:var(--txt);overflow-wrap:anywhere}
+main{max-width:1120px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+body.tab-chat main{max-width:960px}
+header,body.light header{background:var(--ds-surface-glass);border-color:var(--line);padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));box-shadow:var(--ds-shadow-sm)}
+header h1{font-size:clamp(16px,4.4vw,21px);font-weight:800;letter-spacing:-.025em;line-height:1.25}
+header h1::after{display:none}header h1 .ia{color:var(--cyan);text-shadow:none}header h1 .ver{font-size:10px;letter-spacing:0;padding:2px 6px;border:1px solid var(--ds-border-strong);background:var(--ds-accent-soft)}
+header p{font-size:12px;line-height:1.35;color:var(--mut);margin:2px 0}
+.centro-settings summary{font-size:13px;border-radius:var(--ds-radius-sm);padding:6px 9px}
+.card,.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--ds-radius-lg);box-shadow:var(--ds-shadow-sm);min-width:0}
+.hero{background:var(--ds-hero-bg);border-color:var(--ds-border-strong);border-radius:var(--ds-radius-lg);box-shadow:var(--ds-shadow-md);padding:clamp(18px,4vw,30px)}
+.hero h2{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.035em}
+.hero p{color:#d6eafd}
+.stat b{color:var(--cyan)}.stat::before{background:var(--acc)}
+input,textarea,select{background:var(--ds-surface-2);color:var(--txt);border:1px solid var(--line);font-size:16px}
+body.light input,body.light textarea{background:var(--ds-surface-1);color:var(--txt)}
+button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#061a29;border-radius:var(--ds-radius-md);box-shadow:none;font-size:15px;line-height:1.2}
+body.light button{color:#fff}
+body.layout-verde button:not(.ghost),body.layout-roxo button:not(.ghost),body.layout-laranja button:not(.ghost){color:#fff}
+button.ghost,body.light button.ghost{color:var(--txt);background:var(--ds-surface-2);border:1px solid var(--line);box-shadow:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.msg,body.light .msg{background:var(--ds-surface-1);border:1px solid var(--line);border-left:3px solid var(--cyan);box-shadow:var(--ds-shadow-sm)}
+.msg[data-who="thIAguinho"]{border-left-color:var(--ds-thiaguinho)}
+.msg[data-who="Muzi"]{border-left-color:var(--ds-muzi)}
+.msg.mine,body.light .msg.mine{background:var(--ds-bubble-mine);border-color:var(--ds-bubble-mine-border);border-right:3px solid var(--acc)}
+.msg .body{font-size:15px;line-height:1.5}
+#agentOrbit,body.light #agentOrbit{background:var(--ds-surface-glass);border-color:var(--ds-border-strong);box-shadow:var(--ds-shadow-sm)}
+.orbit-sub{font-size:12px;line-height:1.35}
+#composer,body.light #composer{background:var(--ds-surface-glass);box-shadow:var(--ds-shadow-md);border-color:var(--line)}
+#composer .inner{max-width:960px}
+#composer .primary-composer{grid-template-columns:minmax(0,1fr) max-content 44px;overflow-x:visible}
+#composer .primary-composer button{min-width:44px;min-height:44px;border-radius:var(--ds-radius-sm);white-space:normal}
+#btnCallBoth,.btn-call-both{box-shadow:none;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+#composer textarea{border-radius:var(--ds-radius-md);padding:10px 12px}
+#composer #btnMic,#composer #btnSend{min-height:44px;min-width:44px;border-radius:var(--ds-radius-sm);font-weight:800}
+#composer #btnSend{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+#composer #sendErr{font-size:13px;line-height:1.3;margin:0}
+#composer #sendErr:empty{display:none}
+#tabbar,body.light #tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ds-surface-glass);border-color:var(--line);box-shadow:var(--ds-shadow-sm)}
+#tabbar button{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;gap:3px;min-height:52px;max-width:none;min-width:0;width:100%;border-radius:12px;color:var(--mut);font-size:12px;font-weight:700;background:transparent;padding:4px 2px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#tabbar button.on{color:var(--cyan);background:var(--ds-accent-soft)}
+#tabbar svg{display:block;width:20px;height:20px;flex:none}
+#chatBadge{position:absolute;top:3px;left:calc(50% + 10px);padding:1px 5px;line-height:1.1;font-size:10px}
+body.tab-tools #membersCard,body.tab-tools #central,body.tab-tools #game,body.tab-tools #msgs,body.tab-tools .hero,body.tab-tools .stats{display:none!important}
+body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{margin-bottom:10px}
+#tools .tool-link,#tools button{background:var(--ds-surface-2);border-color:var(--line);border-radius:var(--ds-radius-md);min-width:0;min-height:52px;padding:12px;font-size:14px}
+#tools .tool-link{box-shadow:none}
+#authAlert{border-color:var(--ds-warning)}#authAlert .btn-auth-yes{color:#fff}#authAlert .btn-auth-no{color:#991b1b}
+@media(min-width:641px){#tabbar{grid-template-columns:repeat(4,minmax(0,160px));justify-content:center}.card{padding:18px}.centro-settings{top:8px}}
+@media(max-width:640px){
+ header{grid-template-columns:minmax(0,1fr) auto;padding-block:6px;column-gap:6px}
+ header h1{font-size:clamp(14px,4.1vw,19px);white-space:normal;min-width:0}
+ header p{font-size:11px}.centro-settings summary{font-size:12px;padding:4px 6px}
+ main{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ .card{padding:14px;border-radius:var(--ds-radius-md)}
+ #composer .inner>.row{grid-template-columns:44px minmax(0,1fr) auto;align-items:end}
+ #composer .inner>.row textarea{grid-row:1;grid-column:2;min-height:44px;max-height:28dvh;padding:10px 11px}
+ #composer #btnMic{grid-row:1;grid-column:1;min-width:44px;min-height:44px;width:44px;max-width:44px;overflow:hidden;font-size:0;padding:0;position:relative}
+ #composer #btnMic:before{content:"🎤";font-size:19px}
+ #composer #btnMic[aria-label="Finalizar fala"]:before{content:"⏹"}
+ #composer #btnMic[aria-label="Ditar mensagem"]:focus-visible{outline:2px solid var(--cyan)}
+ #composer #btnSend{grid-row:1;grid-column:3;min-width:66px;font-size:14px;padding:8px}
+ #composer .primary-composer>#btnCallBoth{font-size:13px;padding:6px}
+ #composer #btnMore{padding:7px;font-size:13px}
+ #composer #btnMinComposer{font-size:16px;padding:4px}
+ body.central-keyboard #tabbar{display:none!important}
+ body.central-keyboard #composer .primary-composer{gap:4px}
+ body.central-keyboard #composer #morePanel{max-height:17dvh}
+ .orbit-sub span{font-size:11px}
+}
+@media(max-width:360px){header h1 .ver{padding:1px 4px;font-size:9px}.centro-settings summary{font-size:11px}.orbit-row{gap:3px}.orb-btn{padding:6px 3px}.msg{padding:10px}#tabbar button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v31 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v31 · vozes e chamado por menção</b></p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v32 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v32 · vozes e chamado por menção</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -518,10 +627,11 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
   <button id="btnTop" title="Ir para o topo (Central)">⬆</button>
   <button id="btnBottom" title="Ir para o final da conversa">⬇</button>
 </div>
-<nav id="tabbar" class="hidden">
-  <button data-tab="tab-inicio" class="on">🏠<br>Início</button>
-  <button data-tab="tab-projetos">▦<br>Projetos</button>
-  <button data-tab="tab-chat">💬 <span id="chatBadge">0</span><br>Chat</button>
+<nav id="tabbar" class="hidden" aria-label="Navegação principal">
+  <button data-tab="tab-inicio" class="on" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg><span>Início</span></button>
+  <button data-tab="tab-projetos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Projetos</span></button>
+  <button data-tab="tab-chat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.2A8.5 8.5 0 1 1 21 12Z"/></svg><span id="chatBadge">0</span><span>Chat</span></button>
+  <button data-tab="tab-tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ferramentas</span></button>
 </nav>
 <button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar Centro</button>
 <script>
@@ -552,9 +662,9 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>openChatDraft(
 document.querySelectorAll('[data-direct]').forEach(b=>b.onclick=()=>openChatDraft(b.dataset.direct+' ',true));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]')?.click());
 document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
-  document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo');
+  document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo','tab-tools');
   document.body.classList.add(b.dataset.tab);
-  document.querySelectorAll('#tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#tabbar [data-tab]').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
   if(b.dataset.tab==='tab-chat') scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
   else scrollTo({top:0,behavior:'smooth'});
   document.dispatchEvent(new CustomEvent('central-tab-change',{detail:{tab:b.dataset.tab}}));
@@ -821,7 +931,7 @@ function paintMic(){
     const label=b.querySelector("[data-call-label]")||b; label.textContent=ouvindo?"🔴 Finalizar fala":(b.dataset.orb==="ambos"?"Os dois 🎤":"🎙️ Falar com os dois");
     b.classList.toggle("ouvindo",ouvindo);
   });
-  $("btnMic").textContent=ouvindo?"⏹ Finalizar fala":"🎤 Falar";
+  $("btnMic").textContent=ouvindo?"⏹ Finalizar fala":"🎤 Falar";$("btnMic").setAttribute("aria-label",ouvindo?"Finalizar fala":"Ditar mensagem");
   $("btnMicCancel").classList.toggle("hidden",!ouvindo);
   $("btnSend").disabled=ouvindo||sending;
 }
