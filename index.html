@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Central thIAguinho Soluções Digitais · v32 HUD</title>
+<title>Central thIAguinho Soluções Digitais · v33 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -438,12 +438,50 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
 @media(max-width:360px){header h1 .ver{padding:1px 4px;font-size:9px}.centro-settings summary{font-size:11px}.orbit-row{gap:3px}.orb-btn{padding:6px 3px}.msg{padding:10px}#tabbar button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+
+/* v33: ações secundárias recolhidas; citações sem HTML externo. */
+#composer .primary-composer{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+#composer .primary-composer:has(>#btnRestoreComposer.hidden):has(>#btnMicCancel.hidden):has(>#sendErr:empty){display:none}
+#composer .primary-composer #sendErr{flex:1 1 100%;margin:0;min-height:0}
+#composer .inner>.row{grid-template-columns:auto auto minmax(0,1fr) auto;gap:5px;align-items:end}
+#composer .inner>.row textarea{grid-row:1;grid-column:3;min-width:0}
+#composer .inner>.row #btnMore{grid-row:1;grid-column:1;min-width:44px;min-height:44px;padding:7px;white-space:nowrap}
+#composer .inner>.row #btnMic{grid-row:1;grid-column:2}
+#composer .inner>.row #btnSend{grid-row:1;grid-column:4}
+#composer #morePanel{max-height:30dvh}
+#composer #btnCallBoth{width:100%;grid-column:1/-1;font-size:14px;min-height:44px}
+#composer #btnRestoreComposer{width:100%;min-height:44px}
+#replyPreview{display:flex;gap:8px;align-items:center;min-width:0;border-left:3px solid var(--cyan);padding:5px 8px;margin-bottom:5px;background:var(--card2);border-radius:10px}
+.reply-preview-content{min-width:0;flex:1;display:grid;gap:1px}
+#replyPreviewName,#replyPreviewText{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replyPreviewText{color:var(--mut)}
+#btnCancelReply{min-width:44px;min-height:44px;padding:4px 9px}
+body.composer-min #replyPreview{display:none!important}
+.reply-quote{display:block;border-left:3px solid var(--cyan);background:var(--card2);border-radius:8px;padding:6px 9px;margin:7px 0;font-size:12px;color:var(--txt);max-width:100%;overflow-wrap:anywhere}
+.reply-quote strong,.reply-quote span{display:block}.reply-quote span{color:var(--mut);white-space:pre-wrap}
+.message-menu{margin:4px 0 0;max-width:100%;min-width:0}
+.message-menu summary{display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;width:44px;border:1px solid var(--line);border-radius:10px;font-size:20px;cursor:pointer;list-style:none}
+.message-menu summary::-webkit-details-marker{display:none}
+.message-menu summary::before{content:none}
+.message-menu .msg-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;max-width:100%;min-width:0}
+.message-menu .msg-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.message-menu .delBtn{float:none;font-size:13px;border:1px solid var(--line);color:var(--mut)}
+#chatSelectionBar:not(.selection-active):has(#chatCopyStatus:empty){display:none}
+@media(max-width:640px){
+ body.tab-chat #agentOrbit{display:none!important}
+ #composer .inner>.row{grid-template-columns:44px 44px minmax(0,1fr) auto}
+ #composer .inner>.row #btnMore{font-size:0;min-width:44px;width:44px;padding:0}
+ #composer .inner>.row #btnMore::before{content:"⋯";font-size:22px}
+ #composer .inner>.row #btnMore[aria-expanded="true"]::before{content:"×";font-size:23px}
+ #composer .inner>.row #btnSend{min-width:62px}
+ #composer .inner>.row textarea{min-height:44px;padding:9px 8px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v32 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v32 · vozes e chamado por menção</b></p>
+  <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v33 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v33 · respostas e chamado por menção</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -576,7 +614,6 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
       <div class="orbit-sub"><span>Toque em um agente para preparar sua menção. Os dois: ditado da fala final com envio.</span><span>Mencione @thIAguinho para chamá-lo. Muzi ainda depende de aviso manual.</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
     </div>
     <div class="chat-selection-bar" id="chatSelectionBar">
-      <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
       <button type="button" class="ghost small hidden" id="btnCopySelected" disabled>Copiar selecionadas (0)</button>
       <button type="button" class="ghost small hidden" id="btnCancelSelection">Cancelar seleção</button>
       <p class="mut chat-copy-note" id="chatCopyStatus" role="status" aria-live="polite"></p>
@@ -594,14 +631,15 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
 <div id="composer" class="hidden">
   <div class="inner">
     <div class="toolbar primary-composer">
-      <button id="btnCallBoth" type="button" data-call-both>🎙️ Ditar para os dois e enviar</button>
-      <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
-      <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
+      <button class="ghost hidden" id="btnRestoreComposer" type="button" aria-label="Expandir compositor">＋ Expandir mensagem</button>
       <button id="btnMicCancel" type="button" class="ghost hidden">Cancelar fala</button>
       <span class="mut" id="sendErr" role="status" aria-live="polite"></span>
     </div>
     <div id="morePanel" class="hidden">
     <div class="toolbar" id="moreToolbar" style="margin-bottom:8px">
+      <button id="btnCallBoth" type="button" data-call-both>🎙️ Ditar para os dois e enviar</button>
+      <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
+      <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
       <button class="ghost small" id="btnFile" type="button">📎 Anexar</button>
@@ -613,9 +651,14 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
       <button class="ghost small" id="btnAutoSend" type="button" aria-pressed="false">🎤➤ Auto-enviar: não</button>
     </div>
     </div>
+    <div id="replyPreview" class="hidden" aria-label="Respondendo a uma mensagem">
+      <div class="reply-preview-content"><strong id="replyPreviewName"></strong><span id="replyPreviewText"></span></div>
+      <button id="btnCancelReply" class="ghost small" type="button" aria-label="Cancelar resposta">×</button>
+    </div>
     <p class="hidden" id="chatAttachmentHint" role="status">Anexos no rascunho. Nada é enviado até você tocar em Enviar.</p>
     <div id="chatAttachments" class="hidden" aria-label="Anexos do rascunho"></div>
     <div class="row">
+      <button class="ghost" id="btnMore" type="button" aria-label="Mais ações" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
       <textarea id="text" class="grow" placeholder="Mensagem para a Central… (cole imagem aqui)" maxlength="4000"></textarea>
       <button class="ghost" id="btnMic" type="button" aria-label="Ditar mensagem">🎤 Falar</button>
       <button id="btnSend">Enviar</button>
@@ -726,6 +769,47 @@ let lastMessages=[], selectionMode=false, selectedMessages=new Set();
 let stagedFiles=[], sending=false, chatSession=0, readWatermark=null, historyLoaded=false;
 const CHAT_KEY_PREFIX="centro:chat-read:v1:";
 let authenticatedMembers={}, expandedMessages=new Set();
+let replyDraftId=null;
+const validReplyId=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
+// Compatibilidade com schema efetivo: somente text; sem campo novo no RTDB.
+// Prefixo humano reconhecível em clientes antigos, corpo intacto depois da 1ª linha.
+function parseReplyEnvelope(text){
+  if(typeof text!=="string")return {text:"",replyTo:null};
+  const m=text.match(/^↪ Resposta a \[([A-Za-z0-9_-]{1,128})\]\n([\s\S]+)$/);
+  // Não interpretar anexos antigos nem protocolos de controle no conteúdo citado.
+  if(!m||/^\s*\[(?:ARQUIVO:|AUTORIZAR\]|AUTORIZADO:|RECUSADO:)/i.test(m[2]))return {text,replyTo:null};
+  return {text:m[2],replyTo:m[1]};
+}
+function replyText(text,id){
+  if(!id)return text;
+  return "↪ Resposta a ["+id+"]\n"+text;
+}
+function replyTarget(id){return validReplyId(id)?lastMessages.find(m=>m.id===id):null;}
+function replyExcerpt(m){
+  const text=typeof m?.text==="string"?m.text:"";
+  if(text.startsWith("[ARQUIVO:")){const close=text.indexOf("]");return "📎 "+(close>9?text.slice(9,Math.min(close,129)):"Arquivo");}
+  return text.trim().slice(0,160)||"Mensagem sem texto";
+}
+function renderReplyPreview(){
+  const target=replyTarget(replyDraftId),open=Boolean(replyDraftId);
+  $("replyPreview").classList.toggle("hidden",!open);
+  $("replyPreviewName").textContent=target?"Respondendo a "+String(target.name||"Participante"):"Mensagem não disponível";
+  $("replyPreviewText").textContent=target?replyExcerpt(target):"Remova a citação para continuar.";
+  $("btnCancelReply").disabled=sending;
+}
+function clearReply(){replyDraftId=null;renderReplyPreview();}
+function closeMore(){const p=$("morePanel");p.classList.add("hidden");$("btnMore").setAttribute("aria-expanded","false");$("btnMore").textContent="⋯ Mais";}
+function startReply(id){
+  if(sending||!canUseChat()||!replyTarget(id))return;
+  replyDraftId=id;renderReplyPreview();closeMore();
+  document.dispatchEvent(new CustomEvent("central-expand-composer"));$("text").focus();
+}
+function quoteHtml(m){
+  if(!validReplyId(m.replyTo))return "";
+  const target=m.replyTo!==m.id?replyTarget(m.replyTo):null;
+  return '<div class="reply-quote"><strong>'+esc(target?String(target.name||"Participante"):"Mensagem não disponível")+'</strong><span>'+esc(target?replyExcerpt(target):"A mensagem original não está nesta parte do histórico.")+'</span></div>';
+}
+$("btnCancelReply").onclick=()=>{if(!sending)clearReply();};
 function readKey(){return CHAT_KEY_PREFIX+encodeURIComponent(ROOM)+":"+encodeURIComponent(myUid||"");}
 function canUseChat(){return Boolean(me && me.active===true && myUid && !$("room").classList.contains("hidden"));}
 const voz=createLocalVoiceMode({controls:$("moreToolbar"),messagesRoot:$("msgs"),getUid:()=>myUid,
@@ -763,6 +847,7 @@ window.addEventListener("storage",event=>{if(event.key===readKey() && myUid)refr
 function updateSelectionUI(){
   const valid=new Set(lastMessages.map(m=>m.id));
   for(const id of selectedMessages) if(!valid.has(id)) selectedMessages.delete(id);
+  $("chatSelectionBar").classList.toggle("selection-active",selectionMode);
   $("btnSelectMessages").setAttribute("aria-pressed",String(selectionMode));
   $("btnSelectMessages").classList.toggle("hidden",selectionMode);
   $("btnCopySelected").classList.toggle("hidden",!selectionMode);
@@ -803,12 +888,12 @@ async function copyMessageIds(ids){
   $("chatCopyStatus").textContent=ok?(msgs.length===1?"Mensagem copiada.":msgs.length+" mensagens copiadas."):
     "Cópia manual disponível.";
 }
-$("btnSelectMessages").onclick=()=>{selectionMode=true;updateSelectionUI();};
+$("btnSelectMessages").onclick=()=>{selectionMode=true;closeMore();updateSelectionUI();};
 $("btnCancelSelection").onclick=stopSelection;
 $("btnCopySelected").onclick=()=>copyMessageIds([...selectedMessages]);
 $("btnCloseCopy").onclick=()=>{const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");$("chatCopyManual").value="";};
 $("msgs").addEventListener("click",event=>{
-  const btn=event.target.closest("[data-copy-message],[data-select-message],[data-expand-message]");
+  const btn=event.target.closest("[data-copy-message],[data-select-message],[data-expand-message],[data-reply-message]");
   if(!btn || !canUseChat())return;
   const node=btn.closest("[data-msg-id]");if(!node)return;
   const id=decodeURIComponent(node.dataset.msgId);
@@ -817,6 +902,7 @@ $("msgs").addEventListener("click",event=>{
     const body=node.querySelector(".body");body.dataset.collapsed=String(expanded);
     btn.textContent=expanded?"Ler mais":"Recolher";btn.setAttribute("aria-expanded",String(!expanded));return;
   }
+  if(btn.hasAttribute("data-reply-message")){startReply(id);node.querySelector(".message-menu")?.removeAttribute("open");return;}
   if(btn.hasAttribute("data-copy-message"))copyMessageIds([id]);
   else if(selectionMode){if(selectedMessages.has(id))selectedMessages.delete(id);else selectedMessages.add(id);updateSelectionUI();}
 });
@@ -1104,15 +1190,26 @@ $("btnSend").onclick = async () => {
   if((!text && !stagedFiles.length) || !canUseChat() || sending || ouvindo)return;
   // Captura sessão e identidade; não permite envio remanescente após troca de conta.
   const uid=myUid,name=me.name,session=chatSession,entries=[...stagedFiles];
+  let replyId=replyDraftId;
+  if(replyId&&!replyTarget(replyId)){$("sendErr").textContent="Mensagem original não disponível. Remova a citação para enviar.";return;}
+  // Anexo mantém o formato [ARQUIVO:...] original para o cliente antigo.
+  if(replyId&&!text){$("sendErr").textContent="Para responder com um anexo, escreva uma mensagem; o arquivo seguirá intacto.";return;}
+  if(replyId&&/^\s*\[(?:ARQUIVO:|AUTORIZAR\]|AUTORIZADO:|RECUSADO:)/i.test(text)){
+    $("sendErr").textContent="A resposta precisa ser uma mensagem normal, não um comando de controle.";return;
+  }
+  const storedText=replyText(text,replyId);
+  if(storedText.length>900000){$("sendErr").textContent="Mensagem excede o limite do banco. Encurte a resposta.";return;}
+  const replySent=()=>{if(replyId){replyId=null;if(stillAllowed())clearReply();}};
   const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
   let signalPromise=Promise.resolve("not_requested");
-  sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;
+  sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;renderReplyPreview();
   $("sendErr").textContent="";renderAttachments();
   try{
     if(text){
       const mm=text.match(/@(Muzi|thIAguinho)\b/); const mention=mm?mm[1]:""; // os dois vão no texto; campo guarda a 1ª menção (regra do banco)
       const sentRef=push(ref(db,ROOM+"/messages"));
-      await set(sentRef,{uid,name,text,ts:serverTimestamp(),mention});
+      await set(sentRef,{uid,name,text:storedText,ts:serverTimestamp(),mention});
+      replySent();
       if(stillAllowed())$("text").value="";
       if(stillAllowed()&&name!=="thIAguinho")signalPromise=requestWakeSignal({auth,uid,messageId:sentRef.key,text,stillAllowed});
     }
@@ -1130,7 +1227,7 @@ $("btnSend").onclick = async () => {
     if(stillAllowed())$("sendErr").textContent="Envio interrompido: "+(e.code||e.message||"erro")+". O que não foi enviado fica no rascunho.";
   } finally {
     if(session===chatSession){
-      sending=false;$("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;renderAttachments();
+      sending=false;$("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;renderAttachments();renderReplyPreview();
     }
   }
 };
@@ -1148,13 +1245,15 @@ paintAutoSend();
 function paintMin(){
   const om=document.body.classList.contains("orbit-min"), cm=document.body.classList.contains("composer-min");
   const bo=$("btnMinOrbit"); if(bo){bo.textContent=om?"➕":"➖";bo.setAttribute("aria-label",om?"Mostrar botões dos agentes":"Minimizar botões dos agentes");bo.setAttribute("aria-expanded",String(!om));}
+  $("btnRestoreComposer").classList.toggle("hidden",!cm);
   const bc=$("btnMinComposer"); if(bc){bc.textContent=cm?"➕":"➖";bc.setAttribute("aria-expanded",String(!cm));bc.title=cm?"Expandir botões e campo":"Minimizar botões e campo";bc.setAttribute("aria-label",bc.title);}
 }
 try{if(localStorage.getItem("centro:orbit-min")==="1")document.body.classList.add("orbit-min");
     if(localStorage.getItem("centro:composer-min")==="1")document.body.classList.add("composer-min");}catch(e){}
 paintMin();
 $("btnMinOrbit").onclick=()=>{const on=document.body.classList.toggle("orbit-min");try{localStorage.setItem("centro:orbit-min",on?"1":"0");}catch(e){}paintMin();};
-$("btnMinComposer").onclick=()=>{const on=document.body.classList.toggle("composer-min");try{localStorage.setItem("centro:composer-min",on?"1":"0");}catch(e){}paintMin();};
+$("btnMinComposer").onclick=()=>{const on=document.body.classList.toggle("composer-min");if(on)closeMore();try{localStorage.setItem("centro:composer-min",on?"1":"0");}catch(e){}paintMin();};
+$("btnRestoreComposer").onclick=()=>$("btnMinComposer").click();
 // Marcar agente na orbita: destaca, prepara mencao e liga leitura da resposta aqui mesmo.
 document.querySelectorAll(".orb-btn[data-direct]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".orb-btn").forEach(x=>{x.classList.toggle("marcado",x===b);x.setAttribute("aria-pressed",String(x===b));});
@@ -1169,7 +1268,7 @@ document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
   // v26 (patch Live): não altera rascunho nem força auto-enviar persistente.
   // A gravação desta chamada tem autoenvio próprio, só com fala final.
   voz.enable(); // chamar os dois também liga a leitura em voz alta das respostas
-  startMic(true);
+  closeMore();startMic(true);
 });
 $("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
 $("btnOpenMuzi").onclick=async()=>{
@@ -1232,7 +1331,7 @@ function checkAuthAlert(list,decisoes){
 onAuthStateChanged(auth, user => {
   voz.stop();cancelCapture();voz.reset();authenticatedMembers={};expandedMessages.clear();
   clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
-  readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();
+  readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();clearReply();
   $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
   $("chatCopyStatus").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
   $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
@@ -1241,7 +1340,7 @@ onAuthStateChanged(auth, user => {
   const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
     me = snap.val();
     if(!me){
-      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();clearReply();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
@@ -1250,7 +1349,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     if(me.active !== true){
-      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();clearReply();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
@@ -1293,11 +1392,11 @@ function startRoom(){
   const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
   const offMsg = onValue(q, snap => {
     if(!canUseChat())return;
-    const list=[]; snap.forEach(c=>{list.push({id:c.key,...c.val()});});
+    const list=[]; snap.forEach(c=>{const raw=c.val()||{};list.push({...raw,...parseReplyEnvelope(raw.text),id:c.key});});
     const decisoes = {};
     list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
     const _sm=document.getElementById("statMsg"); if(_sm) _sm.textContent=list.length;
-    lastMessages=list;historyLoaded=true;refreshBadge();
+    lastMessages=list;historyLoaded=true;refreshBadge();renderReplyPreview();
     $("msgs").innerHTML = list.map(m=>{
       const pedido = (m.text||"").startsWith("[AUTORIZAR]");
       const longText=typeof m.text==="string" && m.text.length>600 && !m.text.startsWith("[ARQUIVO:") && !pedido;
@@ -1308,9 +1407,12 @@ function startRoom(){
         ? `<div style="display:flex;gap:8px;margin-top:10px"><button data-auth="${m.id}" data-dec="AUTORIZADO">Autorizar</button><button class="ghost" data-auth="${m.id}" data-dec="RECUSADO">Recusar</button></div>` : "";
       const selo = (pedido && dec) ? `<div class="mut" style="margin-top:8px"><b>${dec==="AUTORIZADO"?"✅ Autorizado":"⛔ Recusado"} pelo Thiago</b></div>` : "";
       return `<div class="msg ${m.uid===myUid?"mine":""}" data-msg-id="${encodeURIComponent(m.id)}" data-who="${esc(m.name||"")}" ${pedido?'style="border-color:#f59e0b"':""}>
-         <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>${me.role==="gestor"?`<button class="delBtn" data-del="${m.id}" title="Apagar mensagem (só Thiago)">🗑</button>`:""}
-         <div class="body" data-collapsed="${longText&&!expanded}">${renderBody(m.text||"")}</div>
-         <div class="msg-actions">${expandBtn}<button type="button" class="ghost small" data-copy-message>Copiar</button><button type="button" class="ghost small hidden" data-select-message aria-pressed="false">Selecionar</button></div>
+         <span class="who"><span class="avatar">${esc((m.name||"?").slice(0,1).toUpperCase())}</span>${esc(m.name||"")}</span><span class="when">${fmt(m.ts)}</span>
+         ${quoteHtml(m)}<div class="body" data-collapsed="${longText&&!expanded}">${renderBody(m.text||"")}</div>
+         ${expandBtn}<button type="button" class="ghost small hidden" data-select-message aria-pressed="false">Selecionar</button>
+         <details class="message-menu"><summary aria-label="Ações da mensagem">⋯</summary><div class="msg-actions">
+         <button type="button" class="ghost small" data-reply-message>Responder</button><button type="button" class="ghost small" data-copy-message>Copiar</button>
+         ${me.role==="gestor"?`<button class="delBtn" data-del="${m.id}" title="Apagar mensagem (só Thiago)">Apagar</button>`:""}</div></details>
          ${botoes}${selo}
        </div>`;}).join("") || '<p class="mut">Nenhuma mensagem ainda.</p>';
     updateSelectionUI();voz.update(lastMessages);checkAuthAlert(list,decisoes);checkNotifications(list);
