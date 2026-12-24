@@ -304,6 +304,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
 @media(max-width:360px){#tools{grid-template-columns:minmax(0,1fr)}.orb-btn{font-size:11px;gap:2px}.orb-ring{width:10px;height:10px;flex-basis:10px}#agentOrbit{padding:6px}.msg-actions{display:flex;margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ouvindo{animation:none!important}}
 /* v31: compositor de uma tarefa por vez; ações secundárias permanecem em Mais */
+#composer{z-index:21} #tabbar{z-index:22} /* sobre órbita/cabeçalho quando Mais expande */
 #composer .primary-composer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
 #composer .primary-composer button{min-width:44px;min-height:46px;padding:8px;font-size:14px;border-radius:12px}
 #composer #btnCallBoth{min-height:48px;font-size:15px}
