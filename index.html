@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v27 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v28 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -256,12 +256,59 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
 #funcStatus li{font-size:16px;line-height:1.35;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 #funcStatus b{font-size:17px}
 @media(max-width:640px){#authAlert .auth-actions{flex-direction:column}#authAlert .auth-actions button{width:100%}}
+/* Candidato responsivo v27: HUD premium, sem substituir a integração */
+:root{--header-h:84px;--tabbar-h:76px;--keyboard-inset:0px;--central-composer-space:76px;--composer-max:52dvh}
+html{overflow-x:hidden}body{overflow-x:clip}main{width:100%;min-width:0;padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inset) + 24px)}
+header{padding:12px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));top:0}
+header h1,header p{max-width:100%;padding-right:0}header h1{font-size:clamp(16px,4.8vw,23px);line-height:1.2}
+.centro-settings{position:relative;top:auto;right:auto;max-width:100%;margin-top:8px}.centro-settings summary{width:max-content;max-width:100%;min-height:44px;display:flex;align-items:center}
+.settings-controls{max-height:42dvh;overflow-y:auto}
+body:not(.tab-chat) #funcStatus{display:block}body:not(.tab-inicio) #funcStatus{display:none}
+body:not(.tab-chat) #composer{display:none!important}body:not(.tab-chat) #navBtns{bottom:calc(var(--tabbar-h) + var(--keyboard-inset) + 14px)}
+#tabbar{bottom:var(--keyboard-inset);padding:4px max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));gap:3px}
+#tabbar button{min-width:0;min-height:52px;padding:6px 3px;font-size:clamp(12px,3.4vw,15px);overflow-wrap:anywhere}
+#composer{bottom:calc(var(--tabbar-h) + var(--keyboard-inset));padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));max-width:100%}
+#composer .inner{max-height:var(--composer-max);overflow-y:auto;overscroll-behavior:contain;min-width:0}
+#composer .toolbar{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+#btnCallBoth{flex:1 0 100%;min-height:52px;font-size:16px;padding:10px 12px}
+#btnMore,#btnMinComposer{min-height:44px;padding:8px 11px;font-size:14px}
+#composer .toolbar button{min-height:44px;max-width:100%;font-size:14px;padding:8px 11px}
+#composer .row{flex-wrap:nowrap;align-items:flex-end}#composer textarea{min-height:52px;max-height:34dvh;flex:1 1 0;width:0;min-width:0}
+#btnSend{min-height:52px;padding:9px 14px;font-size:15px}
+#sendErr{overflow-wrap:anywhere;font-size:13px;min-width:0}
+body.tab-chat main,body.chat-has-attachments.tab-chat main{padding-bottom:calc(var(--central-composer-space) + var(--keyboard-inset) + 18px)}
+#navBtns{bottom:calc(var(--central-composer-space) + var(--keyboard-inset) + 10px)}
+#navBtns button{min-height:44px;width:44px;height:44px;padding:0;font-size:17px}
+body.central-keyboard #navBtns{display:none}
+#agentOrbit{top:var(--header-h);z-index:5;scroll-margin-top:var(--header-h)}
+.orbit-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.orb-btn{min-width:0;min-height:48px;font-size:clamp(10px,3vw,14px);padding:7px 3px;gap:4px;overflow-wrap:anywhere}
+.orb-ring{width:12px;height:12px;flex:0 0 12px}
+.orbit-sub{display:block;line-height:1.35}.orbit-sub span{display:block}
+#authAlert{position:relative;top:auto;z-index:1;scroll-margin-top:var(--header-h)}
+.chat-selection-bar{position:static}.msg-actions button{min-height:44px;padding:6px 9px}
+.msg,.msg .body,.msg img,.msg video{max-width:100%;min-width:0;overflow-wrap:anywhere}
+#chatAttachments{max-height:120px;overflow-y:auto;overflow-x:hidden}
+#tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#tools .tool-separator{grid-column:1/-1}
+#tools .tool-link,#tools button{min-width:0;min-height:48px;padding:9px;font-size:14px;overflow-wrap:anywhere}
+#btnProjectVoice{display:none}body.tab-projetos #room:not(.hidden) #btnProjectVoice{display:block;width:100%;min-height:44px;margin:8px 0}
+body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inset) + 24px)}
+#funcStatus summary,.ai-requests summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:15px;font-weight:750}
+#funcStatus summary::before,.ai-requests summary::before{content:"▸";margin-right:8px}
+#funcStatus[open] summary::before,.ai-requests[open] summary::before{content:"▾"}
+.ai-requests{grid-column:1/-1;padding:6px 9px;border:1px solid var(--line);border-radius:12px}
+.ai-request-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:7px}
+@media(max-width:640px){header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}header h1{grid-column:1;grid-row:1;min-width:0;font-size:clamp(16px,4.8vw,20px)}header p{grid-column:1/-1;grid-row:2;margin:1px 0;font-size:11px}.centro-settings{grid-column:2;grid-row:1;position:relative;margin:0;min-width:0}.centro-settings summary{font-size:12px;max-width:105px;padding:5px 7px}.settings-controls{position:absolute;right:0;top:100%;width:min(280px,calc(100vw - 24px));z-index:30;box-shadow:0 10px 24px rgba(0,0,0,.35)}}
+@media(min-width:641px){header h1,header p{max-width:70%}.centro-settings{position:absolute;right:12px;top:10px;max-width:28%}#btnCallBoth{flex:1 1 260px}}
+@media(max-width:360px){#tools{grid-template-columns:minmax(0,1fr)}.orb-btn{font-size:11px;gap:2px}.orb-ring{width:10px;height:10px;flex-basis:10px}#agentOrbit{padding:6px}.msg-actions{display:flex;margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ouvindo{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v27 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v27</b> · candidata p/ teste no celular</p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v28 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v28 · mobile-first</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -298,19 +345,19 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
         <button id="btnOut2" class="ghost small">Sair</button>
       </div>
       <div id="members"></div>
-      <p class="mut">Chame <b>@thIAguinho</b> ou <b>@Muzi</b> — só o chamado responde. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
+      <p class="mut">Enviar uma menção a <b>@thIAguinho</b> ou <b>@Muzi</b> registra o pedido na sala. A resposta depende do assistente estar acompanhando. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
     </div>
     <div id="authAlert" class="hidden" role="alert" aria-live="assertive"></div>
-    <div class="card" id="funcStatus">
-      <strong>✅ Funções do Centro — status</strong>
+    <details class="card" id="funcStatus">
+      <summary>ℹ️ Situação das funções e avisos</summary>
       <ul>
         <li>🟢 <b>Botões</b> — grandes e minimizáveis (➖/➕). <span class="mut">Falta você confirmar no celular.</span></li>
-        <li>🟡 <b>Chamar automática</b> — 📣 Chamar os dois grava a fala final e envia à sala com os dois @. Enviar à sala ainda NÃO acorda os aplicativos: Muzi monitora de 1 em 1 min quando avisado aqui; thIAguinho é repasse manual, sem API paga.</li>
-        <li>🟡 <b>Live / voz</b> — toque, fala, pausa e envia; respostas lidas com voz diferente por assistente e param quando você fala. <span class="mut">Falta teste no seu celular.</span></li>
+        <li>🟡 <b>Chamado na sala</b> — o botão de voz dos dois dita e envia apenas a fala final com as duas menções. Enviar não abre nem acorda os aplicativos; se não estiverem acompanhando, avise-os manualmente.</li>
+        <li>🟡 <b>Live / voz</b> — ditado depende do navegador; leitura das respostas depende da voz disponível no aparelho. Não equivale à chamada de áudio em tempo real. <span class="mut">Falta teste no seu celular.</span></li>
         <li>🟢 <b>Autorização aqui no Centro</b> — quando houver pedido pendente, o cartão grande aparece no topo: é só clicar <b>✅ Autorizar</b> ou <b>⛔ Recusar</b>. <span id="authStatusLine">Sem pedido pendente agora.</span></li>
         <li>🟡 <b>Segundo plano / notificação</b> — ative em ⋯ Mais → 🔔 e 🔆 Manter ativo. Sem API paga, com tela apagada o navegador pode pausar. <span class="mut">Falta teste com tela apagada.</span></li>
       </ul>
-    </div>
+    </details>
     <nav class="topnav">
       <button class="ghost small" type="button" data-goto="tab-inicio">🏠 Início</button>
       <button class="ghost small" type="button" data-goto="tab-projetos">▦ Projetos</button>
@@ -334,21 +381,21 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
     <div class="card" id="console">
       <strong>🖥️ Console da parceria</strong>
       <p class="mut">Trabalhamos juntos aqui: Central de projetos, chat, autorização e atalhos.</p>
-      <button type="button" class="btn-call-both" data-call-both>📣 Chamar os dois — toque e fala</button>
+      <button type="button" class="btn-call-both" data-call-both>🎙️ Ditar para os dois e enviar</button>
       <details class="mais"><summary>⋯ Mais</summary><div class="row">
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
-        <button type="button" class="ghost" id="btnOpenMuzi">💙 Abrir Muzi (copia o chamado)</button>
-        <a href="https://chatgpt.com/?q=chat%20%E2%80%94%20te%20chamei%20no%20Centro%20thIAguinho%2C%20entra%20l%C3%A1" target="_blank" rel="noopener"><button type="button" class="ghost">💚 Abrir thIAguinho</button></a>
+        <button type="button" class="ghost" id="btnOpenMuzi">💙 Copiar aviso e abrir Muse</button>
+        <a href="https://chatgpt.com/?q=chat%20%E2%80%94%20te%20chamei%20no%20Centro%20thIAguinho%2C%20entra%20l%C3%A1" target="_blank" rel="noopener"><button type="button" class="ghost">💚 Abrir ChatGPT (aviso manual)</button></a>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
-      </div>
+      </div></details>
     <p class="mut" style="margin-top:14px"><b>Ferramentas reais</b> — os editores abrem no navegador. Pedidos de IA abrem apenas o rascunho do chat:</p>
       <div class="row" id="tools">
         <a class="tool-link" href="ferramentas/editor-imagem.html">✂️ Imagens — recorte, filtros e exportação</a>
         <a class="tool-link" href="ferramentas/index.html">🎥 Produção — hub e fluxo completo</a>
         <a class="tool-link" href="ferramentas/editor-codigo.html">💻 Código — rascunho salvo no aparelho</a>
         <a class="tool-link" href="ferramentas/cinema.html">🎞️ Cinema — cenas, legendas e vídeo</a>
-        <div class="tool-separator">Pedir ajuda aos assistentes (não são geradores automáticos)</div>
+        <details class="ai-requests"><summary>Pedir ajuda aos assistentes</summary><p class="mut">Abre um rascunho no chat. Não é execução automática.</p><div class="ai-request-grid">
         <button class="ghost small" data-tool="criar uma imagem">🖼️ Pedir imagem</button>
         <button class="ghost small" data-tool="criar um vídeo">🎬 Pedir vídeo</button>
         <button class="ghost small" data-tool="criar uma música">🎵 Pedir música</button>
@@ -356,7 +403,8 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
         <button class="ghost small" data-tool="criar um avatar falante">🗣️ Pedir avatar</button>
         <button class="ghost small" data-tool="trabalhar no scanner OBD">🔧 Scanner</button>
         <button class="ghost small" data-tool="editar um vídeo (cortes, legenda, trilha)">✂️ Pedir edição de vídeo</button>
-      </div></details>
+        </div></details>
+      </div>
     </div>
     <div class="card hidden" id="game" aria-hidden="true">
       <strong>🎮 Jogo da Velha da parceria</strong>
@@ -367,6 +415,7 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
     <div class="card" id="central">
       <strong>🏢 Central thIAguinho Soluções Digitais</strong>
       <p class="mut">Projetos, repositórios e sistemas — status, progresso e checklist. Thiago edita/exclui; assistentes atualizam o andamento.</p>
+      <button type="button" id="btnProjectVoice" data-call-both>🎙️ Ditar para os dois e enviar</button>
       <div id="projects"></div>
       <div id="projForm" class="hidden">
         <label>Nome do projeto</label><input id="pName" placeholder="Ex.: OTThi World">
@@ -386,10 +435,10 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
         <div id="agentOrbit" aria-label="Órbita dos agentes">
       <div class="orbit-row">
         <button type="button" class="orb-btn" data-orb="thIAguinho" data-direct="@thIAguinho"><span class="orb-ring"></span>thIAguinho</button>
-        <button type="button" class="orb-btn" data-orb="ambos" data-call-both><span class="orb-ring"></span>Os dois 🎤</button>
+        <button type="button" class="orb-btn" data-orb="ambos" data-call-both><span class="orb-ring"></span><span data-call-label>Os dois 🎤</span></button>
         <button type="button" class="orb-btn" data-orb="Muzi" data-direct="@Muzi"><span class="orb-ring"></span>Muzi</button>
       </div>
-      <div class="orbit-sub"><span>marque um agente: resposta lida aqui, sem ir chamar</span><span>os dois = falar e enviar</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
+      <div class="orbit-sub"><span>Toque em um agente para preparar sua menção. Os dois: ditado da fala final com envio.</span><span>Não acorda apps externos; a resposta depende de estarem acompanhando.</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
     </div>
     <div class="chat-selection-bar" id="chatSelectionBar">
       <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
@@ -410,7 +459,7 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
 <div id="composer" class="hidden">
   <div class="inner">
     <div class="toolbar" style="margin-bottom:8px">
-      <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois — toque e fala</button>
+      <button id="btnCallBoth" type="button" data-call-both>🎙️ Ditar para os dois e enviar</button>
       <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
       <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
       <button id="btnMicCancel" type="button" class="ghost hidden">Cancelar fala</button>
@@ -465,14 +514,16 @@ document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem('scanner-layout',b.dataset.layout);}catch(e){}
 });
 try{ const l=localStorage.getItem('scanner-layout'); if(l) document.body.classList.add(l); }catch(e){}
-function openChatDraft(prefix){
-  const c=document.querySelector('#tabbar [data-tab="tab-chat"]');if(c)c.click();
+function openChatDraft(prefix,replaceTarget=false){
+  const c=document.querySelector('#tabbar [data-tab="tab-chat"]');if(c&&!document.body.classList.contains("tab-chat"))c.click();
+  document.dispatchEvent(new CustomEvent("central-expand-composer"));
   const t=document.getElementById('text');
-  if(!t.value.includes(prefix.trim())) t.value=prefix+t.value;
+  if(replaceTarget)t.value=prefix+t.value.replace(/^(?:\s*@(?:Muzi|thIAguinho)\b)+\s*/i,"");
+  else if(!t.value.includes(prefix.trim())) t.value=prefix+t.value;
   t.focus();
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>openChatDraft('@Muzi @thIAguinho quero '+b.dataset.tool+': '));
-document.querySelectorAll('[data-direct]').forEach(b=>b.onclick=()=>openChatDraft(b.dataset.direct+' '));
+document.querySelectorAll('[data-direct]').forEach(b=>b.onclick=()=>openChatDraft(b.dataset.direct+' ',true));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]')?.click());
 document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
   document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo');
@@ -483,13 +534,24 @@ document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
   document.dispatchEvent(new CustomEvent('central-tab-change',{detail:{tab:b.dataset.tab}}));
 });
 document.body.classList.add('tab-inicio');
-const composerElement=document.getElementById('composer'), navElement=document.getElementById('tabbar');
+const composerElement=document.getElementById('composer'), navElement=document.getElementById('tabbar'), headerElement=document.querySelector('header');
 function updateComposerSpace(){
-  const bottom=composerElement.getBoundingClientRect().height+navElement.getBoundingClientRect().height;
-  document.body.style.setProperty('--central-composer-space',Math.ceil(bottom)+'px');
+  const vh=window.visualViewport?.height||window.innerHeight;
+  const inset=Math.max(0,document.documentElement.clientHeight-vh-(window.visualViewport?.offsetTop||0));
+  const nav=navElement.getBoundingClientRect().height||0;
+  const root=document.documentElement.style;
+  root.setProperty('--header-h',Math.ceil(headerElement.getBoundingClientRect().height)+'px');
+  root.setProperty('--tabbar-h',Math.ceil(nav)+'px');
+  root.setProperty('--keyboard-inset',Math.ceil(inset)+'px');
+  root.setProperty('--composer-max',Math.max(104,Math.floor(vh*.54))+'px');
+  root.setProperty('--central-composer-space',Math.ceil(composerElement.getBoundingClientRect().height+nav)+'px');
+  document.body.classList.toggle('central-keyboard',inset>100);
 }
-if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(updateComposerSpace);ro.observe(composerElement);ro.observe(navElement);}
+if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(updateComposerSpace);ro.observe(composerElement);ro.observe(navElement);ro.observe(headerElement);}
 window.addEventListener('resize',updateComposerSpace);
+window.visualViewport?.addEventListener('resize',updateComposerSpace);
+window.visualViewport?.addEventListener('scroll',updateComposerSpace);
+document.addEventListener('central-tab-change',()=>requestAnimationFrame(updateComposerSpace));
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
   e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
@@ -729,7 +791,7 @@ const micErrorLabel = code => ({
 }[code]||"Falha no microfone. Nenhuma mensagem foi enviada.");
 function paintMic(){
   document.querySelectorAll("[data-call-both]").forEach(b=>{
-    b.textContent=ouvindo?"🔴 Ouvindo… toque pra finalizar":"📣 Chamar os dois — toque e fala";
+    const label=b.querySelector("[data-call-label]")||b; label.textContent=ouvindo?"🔴 Finalizar fala":(b.dataset.orb==="ambos"?"Os dois 🎤":"🎙️ Ditar para os dois e enviar");
     b.classList.toggle("ouvindo",ouvindo);
   });
   $("btnMic").textContent=ouvindo?"⏹ Finalizar fala":"🎤 Falar";
@@ -953,12 +1015,13 @@ $("btnMinComposer").onclick=()=>{const on=document.body.classList.toggle("compos
 // Marcar agente na orbita: destaca, prepara mencao e liga leitura da resposta aqui mesmo.
 document.querySelectorAll(".orb-btn[data-direct]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".orb-btn").forEach(x=>{x.classList.toggle("marcado",x===b);x.setAttribute("aria-pressed",String(x===b));});
-  voz.enable(); $("text").blur();
-  $("sendErr").textContent="✅ "+b.dataset.direct+" marcado — fala ou digita aqui; a resposta chega e é lida nesta tela, sem ir chamar.";
+  $("sendErr").textContent=b.dataset.direct+" no rascunho. Envie à sala; não acorda o aplicativo. Para ouvir respostas, use o controle de voz em Mais.";
 }));
+document.addEventListener("central-expand-composer",()=>{document.body.classList.remove("composer-min");try{localStorage.setItem("centro:composer-min","0");}catch(e){}paintMin();});
 $("btnMore").onclick=()=>{const p=$("morePanel"),open=p.classList.toggle("hidden")===false;$("btnMore").setAttribute("aria-expanded",String(open));$("btnMore").textContent=open?"✕ Fechar":"⋯ Mais";};
 document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
-  document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
+  if(!document.body.classList.contains("tab-chat"))document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
+  document.dispatchEvent(new CustomEvent("central-expand-composer"));
   if(ouvindo){ startMic(true); return; } // 2o toque no botao grande: para e envia
   // v26 (patch Live): não altera rascunho nem força auto-enviar persistente.
   // A gravação desta chamada tem autoenvio próprio, só com fala final.
