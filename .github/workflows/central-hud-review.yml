@@ -1,0 +1,22 @@
+name: Central HUD 28 - teste responsivo isolado
+on:
+  push:
+    branches: [central-hud-v28-revisao]
+    paths:
+      - index.html
+      - tests/central-responsive.py
+      - .github/workflows/central-hud-review.yml
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/central-responsive.py index.html
