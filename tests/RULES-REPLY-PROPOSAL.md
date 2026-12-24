@@ -1,14 +1,9 @@
-# Proposta isolada (NÃO publicar no Firebase)
-A consulta aos nomes comuns de rules (database.rules.json, firebase.json, firebase-rules.json, rules.json, database.rules, firebase/database.rules.json) retornou 404. README confirma que a configuração/regras de produção eram separadas. Portanto não se afirma que a produção aceita o novo campo. O mock de CI não é evidência de segurança do Firebase.
-
-O candidato adiciona apenas o campo opcional **replyTo** à mensagem enviada. A mensagem continua no caminho existente `rooms/scanner/messages/$messageId`; a referência não é URL, não é texto citado, não abre outras salas e não dispara relay adicional. O cliente só pode escolher um alvo presente na janela de histórico atual e inclui a referência uma única vez no primeiro envio (texto ou primeiro anexo).
-
-Antes da homologação real, levantar as regras efetivas e integrar, sem remover as validações existentes de autenticação, membro ativo, imutabilidade, tipos, limites, índices e autor:
-- Adicionar `replyTo` à allowlist (se houver `$other: {".validate": false}`).
-- Validação proposta no filho `replyTo` de `rooms/scanner/messages/$messageId`:
-```
-".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/) && newData.val() !== $messageId && root.child('rooms').child('scanner').child('messages').child(newData.val()).exists()"
-```
-- Se a regra de mensagem tem allowlist/comprimento fixo, admitir campo opcional sem exigir que mensagens antigas tenham referência. Não ampliar .write nem .read.
-- Teste de emulador com as regras efetivas: mensagem comum antiga, texto/arquivo replyTo válido do mesmo caminho, alvo ausente, id inválido, autocitação, tentativa de referência a outra sala, usuário sem membro/pausado e tentativa de editar mensagem existente.
-- Não implantar em produção sem esses testes e autorização separada. Se as regras atuais rejeitarem o campo, o candidato deve manter o rascunho e mostrar erro; não remover replyTo silenciosamente e nem reenviar sem referência.
+# Compatibilidade de Responder — revisão isolada v33
+Foi localizada sessão já autenticada no console da Central. Regras Realtime Database efetivas foram lidas apenas em modo de consulta. Não houve alteração, publicação nem teste de gravação na base oficial.
+- Mensagens: campos obrigatórios e exclusivos uid, name, text, ts, mention; `$other` rejeitado; text string 1..900000; membro ativo e identidade do autor, mensagens novas; deleção do gestor conforme regra existente.
+- Portanto o candidato anterior com campo `replyTo` não é compatível sem alterar regras. **Supersedido pelo envelope textual**, que usa somente os campos já aceitos.
+- Escreve `↪ Resposta a [id]\n<corpo exato>` no campo text existente. Um cliente antigo apresenta a primeira linha legível e a mensagem normal. O cliente v33 interpreta apenas prefixo válido e corpo normal; nunca abre outro caminho/URL, resolve o alvo exclusivamente no cache da sala já carregada. Se o ID não estiver nesse cache, mostra mensagem original não disponível. Citações e nomes são escapados. TTS, cópia, menções e relay usam o corpo desanexado do prefixo. Não existe migração nem alteração de histórico.
+- Anexos históricos permanecem exatamente no formato original `[ARQUIVO:...] data:...`. Reply de texto a anexo mostra nome (não o base64). Reply com anexo precisa de comentário textual, que recebe a referência; o arquivo é enviado normalmente e não dispara relay. Arquivo sem reply continua idêntico. Prefixar um anexo isolado destruiria a compatibilidade v32, portanto não foi feito.
+- Rejeição de gravação mostra erro e retém texto, citação e anexos não enviados. Não tenta registrar de novo automaticamente e não remove a citação silenciosamente. Após texto gravado, citação sai; eventual falha em anexo preserva apenas o que restou.
+- Limite real: 900000 inclui prefixo; UI text continua 4000. IDs permitidos por cliente: alfanumérico, hífen e underscore, 1..128 caracteres. Um cliente externo malicioso pode escrever uma referência textual opaca inexistente; isso não concede leitura de outra sala. Cliente v33 não tenta resolver fora de cache. Teste emulador é de esquema equivalente em projeto demo, não das regras reais completas.
+- Regras e Firebase efetivos não foram modificados. O fluxo real do app ainda requer aprovação de publicação e teste dos três aparelhos.
