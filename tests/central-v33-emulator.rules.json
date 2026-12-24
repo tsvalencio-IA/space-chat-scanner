@@ -1,0 +1,10 @@
+{"rules":{".read":false,".write":false,"rooms":{"demo":{"messages":{
+".read":"auth != null && root.child('rooms/demo/members').child(auth.uid).child('active').val() == true",
+"$mid":{
+".write":"auth != null && root.child('rooms/demo/members').child(auth.uid).child('active').val() == true && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('name').val() === root.child('rooms/demo/members').child(auth.uid).child('name').val()) || (!newData.exists() && root.child('rooms/demo/members').child(auth.uid).child('role').val() === 'gestor'))",
+".validate":"newData.hasChildren(['uid','name','text','ts','mention'])",
+"uid":{".validate":"newData.isString()"},"name":{".validate":"newData.isString()"},
+"text":{".validate":"newData.isString() && newData.val().length > 0 && newData.val().length <= 900000"},
+"ts":{".validate":"newData.isNumber() && newData.val() <= now && newData.val() >= now - 300000"},
+"mention":{".validate":"newData.val() === '' || newData.val() === 'thIAguinho' || newData.val() === 'Muzi'"},
+"$other":{".validate":false}}}}}}}
