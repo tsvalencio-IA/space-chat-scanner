@@ -13,7 +13,17 @@ html[data-dark="true"]{color-scheme:dark;--bg:#101b16;--panel:#17281e;--panel2:#
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:380px){.eyebrow{font-size:9px}.head{gap:7px}.brand{gap:7px}.mark{width:36px;height:36px}.head>button{font-size:11px;padding:7px}.controls button{font-size:13px}.card-top strong{font-size:14px}}
 </style>
-</head>
+<style id="centro-tools-v27-css">
+body{padding-bottom:86px!important}
+button,select,input[type=text],input[type=number]{min-height:52px}
+.centro-nav{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:6px;padding:8px;border:1px solid #22d3ee66;border-radius:18px;background:rgba(5,10,18,.92);backdrop-filter:blur(14px);box-shadow:0 12px 36px #0009}
+.centro-nav a{flex:1;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 2px;border-radius:12px;color:#e6fbff;text-decoration:none;font:700 13px system-ui;border:1px solid #ffffff22}
+.centro-nav a[aria-current]{background:#0891b2;color:white;border-color:#67e8f9}
+.v27-panel{border:1px solid #22d3ee55;border-radius:16px;padding:14px;margin:14px 0;background:rgba(8,145,178,.08)}
+.v27-panel h3{margin:0 0 10px}.v27-row{display:flex;flex-wrap:wrap;gap:8px}.v27-row button{flex:1;min-height:56px;border-radius:12px;font-weight:800;cursor:pointer}
+.v27-status{font-size:14px;opacity:.85;margin-top:8px}.v27-panel label{display:block;margin:10px 0}.v27-panel input[type=range]{width:100%;min-height:44px}
+@media(max-width:560px){.centro-nav a{font-size:11px}}
+</style></head>
 <body>
 <main class="wrap">
 <header class="head"><div class="brand"><div class="mark" aria-hidden="true">&lt;/&gt;</div><div><div class="eyebrow">Centro thIAguinho Soluções Digitais</div><h1>Editor de código</h1><p class="sub">HTML, CSS e JavaScript. Crie, teste e exporte no seu aparelho.</p></div></div><button id="theme" aria-label="Alterar tema">🌙 Escuro</button></header>
@@ -132,5 +142,17 @@ el('exportJs').onclick=()=>{sync();download('app.js',new Blob([files.js],{type:'
 code.value=files.html;counters();run();
 })();
 </script>
-</body>
+<nav class="centro-nav" aria-label="Ferramentas do Centro"><a href="../?v=27">🏠 Centro</a><a href="editor-imagem.html">✂️ Imagem</a><a href="editor-codigo.html" aria-current="page">💻 Código</a><a href="index.html">🎥 Produção</a><a href="cinema.html">🎞️ Cinema</a></nav><script>
+(()=>{const KEY='centro-codigo-rascunho-v27';const bar=document.createElement('div');bar.className='v27-panel';
+bar.innerHTML='<h3>Rascunho automático</h3><div class="v27-row"><button type="button" id="v27Copy">📋 Copiar código atual</button><button type="button" id="v27Save">💾 Salvar agora</button><button type="button" id="v27Clear">🗑 Apagar rascunho</button></div><div class="v27-status" id="v27Status">Salva neste aparelho enquanto você digita.</div>';
+document.querySelector('.controls').after(bar);const st=bar.querySelector('#v27Status');
+function save(){try{sync();localStorage.setItem(KEY,JSON.stringify({files,current,ts:Date.now()}));st.textContent='Rascunho salvo neste aparelho às '+new Date().toLocaleTimeString('pt-BR')+'.'}catch(e){st.textContent='Não consegui salvar o rascunho neste aparelho.'}}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.files){files={html:d.files.html||'',css:d.files.css||'',js:d.files.js||''};switchLang(d.current||'html');st.textContent='Rascunho anterior restaurado. Apague acima se quiser começar do zero.';if(typeof run==='function')run();}}catch(e){}
+let t;document.getElementById('code').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(save,600)});
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(save,50)));
+bar.querySelector('#v27Save').onclick=save;
+bar.querySelector('#v27Clear').onclick=()=>{localStorage.removeItem(KEY);st.textContent='Rascunho apagado deste aparelho.'};
+bar.querySelector('#v27Copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('code').value);st.textContent='Código copiado.'}catch(e){st.textContent='Cópia bloqueada pelo navegador; selecione e copie manualmente.'}};
+})();
+</script></body>
 </html>

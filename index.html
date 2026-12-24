@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v26 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v27 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -160,7 +160,7 @@
   .settings-controls{padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:5px}
   .settings-controls #btnTheme{position:static}
   header h1{max-width:56%}header p{max-width:57%}
-  .tool-link{padding:10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--txt);font-weight:700;background:var(--card2)}
+  .tool-link{min-height:56px;display:flex;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--txt);font-weight:700;background:var(--card2)}
   .tool-separator{flex:1 0 100%;font-size:12px;color:var(--mut);margin:8px 0 0}
   .central-local-voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
   body:not(.tab-chat) .central-local-voice{display:none}
@@ -184,7 +184,7 @@
   @keyframes pulsa{50%{opacity:.65}}
   #sendErr{flex:1 0 100%;font-size:15px;font-weight:700}
 
-/* v26 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
+/* v27 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
 :root{--bg:#05070b;--card:rgba(12,21,38,.78);--card2:rgba(8,14,27,.88);--line:rgba(0,174,239,.22);--txt:#eef6ff;--mut:#93aacd;--acc:#00aeef;--acc2:#5b5eff;--cyan:#00aeef}
 body{background:radial-gradient(640px 380px at 88% -8%,rgba(91,94,255,.22),transparent 62%),radial-gradient(620px 380px at -10% 0%,rgba(0,174,239,.20),transparent 58%),linear-gradient(180deg,rgba(0,174,239,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,174,239,.03) 1px,transparent 1px),var(--bg);background-size:auto,auto,34px 34px,34px 34px,auto}
 body.light{--bg:#edf3fb;--card:rgba(255,255,255,.86);--card2:rgba(244,248,255,.94);--line:rgba(26,78,138,.18);--txt:#0d1a2e;--mut:#4f6485}
@@ -260,8 +260,8 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v26 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v26</b> · candidata p/ teste no celular</p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v27 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v27</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -344,10 +344,10 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
       </div>
     <p class="mut" style="margin-top:14px"><b>Ferramentas reais</b> — os editores abrem no navegador. Pedidos de IA abrem apenas o rascunho do chat:</p>
       <div class="row" id="tools">
-        <a class="tool-link" href="ferramentas/editor-imagem.html">✂️ Edição de imagens</a>
-        <a class="tool-link" href="ferramentas/index.html">🎥 Produção</a>
-        <a class="tool-link" href="ferramentas/editor-codigo.html">💻 Código</a>
-        <a class="tool-link" href="ferramentas/cinema.html">🎞️ Cinema</a>
+        <a class="tool-link" href="ferramentas/editor-imagem.html">✂️ Imagens — recorte, filtros e exportação</a>
+        <a class="tool-link" href="ferramentas/index.html">🎥 Produção — hub e fluxo completo</a>
+        <a class="tool-link" href="ferramentas/editor-codigo.html">💻 Código — rascunho salvo no aparelho</a>
+        <a class="tool-link" href="ferramentas/cinema.html">🎞️ Cinema — cenas, legendas e vídeo</a>
         <div class="tool-separator">Pedir ajuda aos assistentes (não são geradores automáticos)</div>
         <button class="ghost small" data-tool="criar uma imagem">🖼️ Pedir imagem</button>
         <button class="ghost small" data-tool="criar um vídeo">🎬 Pedir vídeo</button>
