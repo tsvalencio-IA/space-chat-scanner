@@ -1,0 +1,25 @@
+name: Central v31 - teste isolado voz e compositor
+on:
+  push:
+    branches: [central-v31-voice-ui-review]
+    paths:
+      - index.html
+      - centro-live-voz.mjs
+      - tests/central-v31-browser.py
+      - tests/central-v31-voice.mjs
+      - .github/workflows/central-v31-voice-ui.yml
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node tests/central-v31-voice.mjs
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/central-v31-browser.py
