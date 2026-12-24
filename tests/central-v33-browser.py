@@ -6,13 +6,13 @@ pathlib.Path('screenshots').mkdir(exist_ok=True)
 APP='https://central.test/'
 auth='''export const getAuth=()=>({currentUser:{uid:"owner",getIdToken:async()=> "fake-token"}});export const onAuthStateChanged=(auth,cb)=>{queueMicrotask(()=>cb(auth.currentUser));return ()=>{}};export const signInWithEmailAndPassword=()=>{};export const createUserWithEmailAndPassword=()=>{};export const signOut=()=>{};'''
 db='''const members={owner:{name:"Thiago",role:"gestor",active:true},g:{name:"thIAguinho",role:"assistente",active:true},m:{name:"Muzi",role:"assistente",active:true}};
-const listeners={};const now=Date.now();const initial={old:{uid:"g",name:"thIAguinho",ts:now-1000,text:"Histórico não deve falar"},file:{uid:"m",name:"Muzi",ts:now-900,text:"[ARQUIVO:teste.txt] data:text/plain;base64,VEVTVEU="},bad:{uid:"m",name:"Muzi",ts:now-800,text:"<img src=x onerror=alert(1)>"},missing:{uid:"g",name:"thIAguinho",ts:now-700,text:"Citação antiga",replyTo:"gone"}};
+const listeners={};const now=Date.now();const initial={old:{uid:"g",name:"thIAguinho",ts:now-1000,text:"Histórico não deve falar"},file:{uid:"m",name:"Muzi",ts:now-900,text:"[ARQUIVO:teste.txt] data:text/plain;base64,VEVTVEU="},bad:{uid:"m",name:"Muzi",ts:now-800,text:"<img src=x onerror=alert(1)>"},missing:{uid:"g",name:"thIAguinho",ts:now-700,text:"↪ Resposta a [gone]\\nCitação antiga"}};
 const messages=JSON.parse(sessionStorage.getItem("fixture")||JSON.stringify(initial));
 window.fixtureWrites=[];let serial=Object.keys(messages).filter(k=>k.startsWith("sent")).length;
 function snap(data){return {val:()=>data,forEach:f=>Object.entries(data||{}).forEach(([key,v])=>f({key,val:()=>v}))}}
 export const getDatabase=()=>({});export const ref=(d,path)=>path;export const query=(p)=>p;export const orderByChild=()=>0;export const limitToLast=()=>0;
 export function onValue(path,cb){listeners[path]=cb;queueMicrotask(()=>cb(snap(path.endsWith("/members/owner")?members.owner:path.endsWith("/members")?members:path.endsWith("/messages")?messages:{})));return ()=>{}}
-export const push=path=>({key:"sent"+(++serial),path});export function set(ref,m){if(ref.path!=="rooms/scanner/messages")return Promise.reject(Error("fixture only"));if(window.failWrite)return Promise.reject(Error("PERMISSION_DENIED"));if(m.replyTo&&(!messages[m.replyTo]||m.replyTo===ref.key))return Promise.reject(Error("invalid same-room target"));messages[ref.key]=m;window.fixtureWrites.push(m);sessionStorage.setItem("fixture",JSON.stringify(messages));listeners[ref.path](snap(messages));return Promise.resolve()};export const serverTimestamp=()=> Date.now();
+export const push=path=>({key:"sent"+(++serial),path});export function set(ref,m){if(ref.path!=="rooms/scanner/messages")return Promise.reject(Error("fixture only"));if(window.failWrite)return Promise.reject(Error("PERMISSION_DENIED"));if(Object.keys(m).sort().join(",")!=="mention,name,text,ts,uid"||typeof m.text!=="string"||m.text.length<1||m.text.length>900000)return Promise.reject(Error("strict schema"));messages[ref.key]=m;window.fixtureWrites.push(m);sessionStorage.setItem("fixture",JSON.stringify(messages));listeners[ref.path](snap(messages));return Promise.resolve()};export const serverTimestamp=()=> Date.now();
 window.fakeMessage=(id,uid)=>{messages[id]={uid,name:members[uid].name,ts:now+Number(id),text:"Mensagem de teste "+id};listeners["rooms/scanner/messages"](snap(messages));};
 
 '''
@@ -99,15 +99,23 @@ with sync_playwright() as p:
   assert page.evaluate("fixtureWrites.length")==0
   page.evaluate('window.failWrite=false');page.locator('#btnSend').click()
   page.wait_for_function("fixtureWrites.length===1 && fakeRelay.length===1")
-  assert page.evaluate("fixtureWrites[0].replyTo")=='file';assert page.evaluate("fixtureWrites[0].text")=="Resposta @thIAguinho"
+  assert page.evaluate("fixtureWrites[0].replyTo===undefined");assert page.evaluate("fixtureWrites[0].text")=="↪ Resposta a [file]\nResposta @thIAguinho"
   assert not page.locator('#replyPreview').is_visible()
   assert page.locator(".reply-quote").filter(has_text="teste.txt").count()==1
   # Reply to hostile-looking message preview as text, not markup; file-only send.
   reply('bad');assert page.locator('#replyPreview img').count()==0
   page.locator('#fileInput').set_input_files({"name":"anexo.txt","mimeType":"text/plain","buffer":b"fixture"})
   page.locator('#btnSend').click()
-  page.wait_for_function("fixtureWrites.length===2")
-  assert page.evaluate("fixtureWrites[1].replyTo")=='bad';assert page.evaluate("fakeRelay.length")==1
+  assert page.locator('#sendErr').inner_text().startswith("Para responder com um anexo")
+  assert page.evaluate("fixtureWrites.length")==1
+  assert page.locator('#replyPreview').is_visible()
+  page.locator('#text').fill("Comentário do anexo")
+  page.locator('#btnSend').click()
+  page.wait_for_function("fixtureWrites.length===3")
+  assert page.evaluate("fixtureWrites[1].text")=="↪ Resposta a [bad]\nComentário do anexo"
+  assert page.evaluate("fixtureWrites[2].text.startsWith('[ARQUIVO:anexo.txt] data:')")
+  assert page.evaluate("fixtureWrites.every(m=>Object.keys(m).sort().join(',')==='mention,name,text,ts,uid')")
+  assert page.evaluate("fakeRelay.length")==1
   assert not page.locator('#replyPreview').is_visible()
   page.reload(wait_until='domcontentloaded');page.locator('#tabbar').wait_for(state='visible');page.locator('[data-tab="tab-chat"]').click()
   assert page.locator('.reply-quote').count()>=3
