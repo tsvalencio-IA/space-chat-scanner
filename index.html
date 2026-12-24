@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v28 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v29 HUD (teste)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -307,8 +307,8 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v28 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v28 · mobile-first</b></p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v29 HUD (teste)</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v29 · teste do chamado</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -352,7 +352,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
       <summary>ℹ️ Situação das funções e avisos</summary>
       <ul>
         <li>🟢 <b>Botões</b> — grandes e minimizáveis (➖/➕). <span class="mut">Falta você confirmar no celular.</span></li>
-        <li>🟡 <b>Chamado na sala</b> — o botão de voz dos dois dita e envia apenas a fala final com as duas menções. Enviar não abre nem acorda os aplicativos; se não estiverem acompanhando, avise-os manualmente.</li>
+        <li>🟡 <b>Chamado na sala</b> — o botão de voz dos dois dita e envia apenas a fala final com as duas menções. Teste controlado: envie @thIAguinho teste. A confirmação será uma resposta na sala. A Muzi ainda depende de aviso manual.</li>
         <li>🟡 <b>Live / voz</b> — ditado depende do navegador; leitura das respostas depende da voz disponível no aparelho. Não equivale à chamada de áudio em tempo real. <span class="mut">Falta teste no seu celular.</span></li>
         <li>🟢 <b>Autorização aqui no Centro</b> — quando houver pedido pendente, o cartão grande aparece no topo: é só clicar <b>✅ Autorizar</b> ou <b>⛔ Recusar</b>. <span id="authStatusLine">Sem pedido pendente agora.</span></li>
         <li>🟡 <b>Segundo plano / notificação</b> — ative em ⋯ Mais → 🔔 e 🔆 Manter ativo. Sem API paga, com tela apagada o navegador pode pausar. <span class="mut">Falta teste com tela apagada.</span></li>
@@ -438,7 +438,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
         <button type="button" class="orb-btn" data-orb="ambos" data-call-both><span class="orb-ring"></span><span data-call-label>Os dois 🎤</span></button>
         <button type="button" class="orb-btn" data-orb="Muzi" data-direct="@Muzi"><span class="orb-ring"></span>Muzi</button>
       </div>
-      <div class="orbit-sub"><span>Toque em um agente para preparar sua menção. Os dois: ditado da fala final com envio.</span><span>Não acorda apps externos; a resposta depende de estarem acompanhando.</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
+      <div class="orbit-sub"><span>Toque em um agente para preparar sua menção. Os dois: ditado da fala final com envio.</span><span>Teste do chamado: envie @thIAguinho teste. Muzi ainda depende de aviso manual.</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
     </div>
     <div class="chat-selection-bar" id="chatSelectionBar">
       <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
@@ -571,6 +571,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 <script type="module">
 import { createLocalVoiceMode } from "./centro-live-voz.mjs";
 import { normalizeWatermark, watermarkOf, mergeWatermarks, unreadCount, messageCopyText, attachmentKind, acceptedAttachment, clipboardImages } from "./chat-enhancements.mjs";
+import { requestWakeSignal, wakeLabel } from "./client-relay.mjs?v=29";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -966,13 +967,16 @@ $("btnSend").onclick = async () => {
   // Captura sessão e identidade; não permite envio remanescente após troca de conta.
   const uid=myUid,name=me.name,session=chatSession,entries=[...stagedFiles];
   const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
+  let signalPromise=Promise.resolve("not_requested");
   sending=true;$("btnSend").disabled=true;$("btnFile").disabled=true;$("text").disabled=true;
   $("sendErr").textContent="";renderAttachments();
   try{
     if(text){
       const mm=text.match(/@(Muzi|thIAguinho)\b/); const mention=mm?mm[1]:""; // os dois vão no texto; campo guarda a 1ª menção (regra do banco)
-      await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention});
+      const sentRef=push(ref(db,ROOM+"/messages"));
+      await set(sentRef,{uid,name,text,ts:serverTimestamp(),mention});
       if(stillAllowed())$("text").value="";
+      if(stillAllowed()&&name!=="thIAguinho"&&/^\s*@thIAguinho\s+teste\s*$/i.test(text))signalPromise=requestWakeSignal({auth,uid,messageId:sentRef.key,text,stillAllowed});
     }
     for(const entry of entries){
       if(!stillAllowed())break;
@@ -982,7 +986,8 @@ $("btnSend").onclick = async () => {
       await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention:""});
       if(stillAllowed())removeAttachment(entry);
     }
-    if(stillAllowed())$("sendErr").textContent=text && /@(?:Muzi|thIAguinho)\b/i.test(text) ? "Enviado à sala. O despertar dos apps ainda não está conectado." : "Enviado à sala.";
+    const signalStatus=await signalPromise;
+    if(stillAllowed())$("sendErr").textContent="Enviado à sala. "+wakeLabel(signalStatus)+(text && /@Muzi\b/i.test(text) ? " O chamado automático da Muzi ainda não está conectado." : "");
   } catch(e){
     if(stillAllowed())$("sendErr").textContent="Envio interrompido: "+(e.code||e.message||"erro")+". O que não foi enviado fica no rascunho.";
   } finally {
