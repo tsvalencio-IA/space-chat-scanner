@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v32 HUD</title>
+<title>Central thIAguinho Soluções Digitais · v32 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -442,7 +442,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v32 HUD</span></h1>
+  <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v32 HUD</span></h1>
   <p>Soluções Digitais · HUD da parceria · <b>v32 · vozes e chamado por menção</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
@@ -464,7 +464,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
     <label for="pass">Senha</label>
     <input id="pass" type="password" autocomplete="current-password">
     <p class="err" id="loginErr"></p>
-    <button id="btnLogin" class="grow" style="width:100%">Entrar no Centro</button>
+    <button id="btnLogin" class="grow" style="width:100%">Entrar na Central</button>
   </section>
 
   <section id="blocked" class="card hidden">
@@ -489,7 +489,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
         <li>🟢 <b>Botões</b> — grandes e minimizáveis (➖/➕). <span class="mut">Falta você confirmar no celular.</span></li>
         <li>🟡 <b>Chamado na sala</b> — o botão de voz dos dois dita e envia apenas a fala final com as duas menções. Mencione @thIAguinho para solicitar uma resposta na sala. O chamado depende de conexão e cotas; não é instantâneo. A Muzi ainda depende de aviso manual.</li>
         <li>🟡 <b>Live / voz</b> — ditado depende do navegador; leitura das respostas depende da voz disponível no aparelho. Não equivale à chamada de áudio em tempo real. <span class="mut">Falta teste no seu celular.</span></li>
-        <li>🟢 <b>Autorização aqui no Centro</b> — quando houver pedido pendente, o cartão grande aparece no topo: é só clicar <b>✅ Autorizar</b> ou <b>⛔ Recusar</b>. <span id="authStatusLine">Sem pedido pendente agora.</span></li>
+        <li>🟢 <b>Autorização aqui na Central</b> — quando houver pedido pendente, o cartão grande aparece no topo: é só clicar <b>✅ Autorizar</b> ou <b>⛔ Recusar</b>. <span id="authStatusLine">Sem pedido pendente agora.</span></li>
         <li>🟡 <b>Segundo plano / notificação</b> — ative em ⋯ Mais → 🔔 e 🔆 Manter ativo. Sem API paga, com tela apagada o navegador pode pausar. <span class="mut">Falta teste com tela apagada.</span></li>
       </ul>
     </details>
@@ -521,7 +521,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
         <button type="button" class="ghost" id="btnOpenMuzi">💙 Copiar aviso e abrir Muse</button>
-        <a href="https://chatgpt.com/?q=chat%20%E2%80%94%20te%20chamei%20no%20Centro%20thIAguinho%2C%20entra%20l%C3%A1" target="_blank" rel="noopener"><button type="button" class="ghost">💚 Abrir ChatGPT (aviso manual)</button></a>
+        <a href="https://chatgpt.com/?q=chat%20%E2%80%94%20te%20chamei%20na%20Central%20thIAguinho%2C%20entra%20l%C3%A1" target="_blank" rel="noopener"><button type="button" class="ghost">💚 Abrir ChatGPT (aviso manual)</button></a>
         <a href="https://github.com/tsvalencio-IA/space-chat-scanner" target="_blank"><button type="button" class="ghost">🐙 Repositório da Central</button></a>
       </div></details>
     <p class="mut" style="margin-top:14px"><b>Ferramentas reais</b> — os editores abrem no navegador. Pedidos de IA abrem apenas o rascunho do chat:</p>
@@ -616,7 +616,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
     <p class="hidden" id="chatAttachmentHint" role="status">Anexos no rascunho. Nada é enviado até você tocar em Enviar.</p>
     <div id="chatAttachments" class="hidden" aria-label="Anexos do rascunho"></div>
     <div class="row">
-      <textarea id="text" class="grow" placeholder="Mensagem para o Centro… (cole imagem aqui)" maxlength="4000"></textarea>
+      <textarea id="text" class="grow" placeholder="Mensagem para a Central… (cole imagem aqui)" maxlength="4000"></textarea>
       <button class="ghost" id="btnMic" type="button" aria-label="Ditar mensagem">🎤 Falar</button>
       <button id="btnSend">Enviar</button>
     </div>
@@ -633,7 +633,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
   <button data-tab="tab-chat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.2A8.5 8.5 0 1 1 21 12Z"/></svg><span id="chatBadge">0</span><span>Chat</span></button>
   <button data-tab="tab-tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ferramentas</span></button>
 </nav>
-<button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar Centro</button>
+<button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar Central</button>
 <script>
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('btnInstall').classList.remove('hidden');});
@@ -1173,9 +1173,9 @@ document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
 });
 $("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
 $("btnOpenMuzi").onclick=async()=>{
-  // Melhor esforço honesto: o Centro não abre esta conversa do Muse sozinho.
+  // Melhor esforço honesto: a Central não abre esta conversa do Muse sozinho.
   // Copia o chamado pronto e abre o Muse; Thiago cola e envia (vale como "chat").
-  try{await navigator.clipboard.writeText("chat — te chamei no Centro thIAguinho, entra lá");}catch(e){}
+  try{await navigator.clipboard.writeText("chat — te chamei na Central thIAguinho, entra lá");}catch(e){}
   window.open("https://muse.ai","_blank","noopener");
 };
 let wakeLock=null,wakeWanted=false;
@@ -1190,7 +1190,7 @@ function paintNotify(){const b=$("btnNotify");if(!("Notification" in window)){b.
 paintNotify();
 $("btnNotify").onclick=async()=>{if(!("Notification" in window))return;
   try{await Notification.requestPermission();}catch(e){}paintNotify();
-  if(Notification.permission==="granted")notifyLocal("Centro thIAguinho","Notificação local ligada. Sem API paga: avisa com o Centro aberto/recente; com a tela apagada o navegador pode pausar — teste no seu celular.");};
+  if(Notification.permission==="granted")notifyLocal("Central thIAguinho","Notificação local ligada. Sem API paga: avisa com a Central aberta/recente; com a tela apagada o navegador pode pausar — teste no seu celular.");};
 async function notifyLocal(title,body){if(!("Notification" in window)||Notification.permission!=="granted")return;
   try{const reg=await navigator.serviceWorker?.getRegistration();
     if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:"centro-thiaguinho",renotify:true});return;}}catch(e){}
@@ -1202,7 +1202,7 @@ function checkNotifications(list){
   for(const m of list){if(notifySeen.has(m.id)||m.uid===myUid)continue;
     const isAssistant=authenticatedMembers[m.uid]?.role==="assistente";
     if(isAssistant && (document.hidden||!document.hasFocus()))
-      notifyLocal("Centro thIAguinho","Nova mensagem na sua sala.");}
+      notifyLocal("Central thIAguinho","Nova mensagem na sua sala.");}
   notifySeen=ids;
 }
 function checkAuthAlert(list,decisoes){
@@ -1246,7 +1246,7 @@ onAuthStateChanged(auth, user => {
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
       $("blockedTitle").textContent="Conta sem acesso à sala";
-      $("blockedText").textContent="Esta conta não é uma das três contas da sala Scanner.";
+      $("blockedText").textContent="Esta conta não é uma das três contas da Central.";
       return;
     }
     if(me.active !== true){
@@ -1265,7 +1265,7 @@ onAuthStateChanged(auth, user => {
   }, () => {
     show("blocked",true);
     $("blockedTitle").textContent="Sem acesso à sala";
-    $("blockedText").textContent="Não foi possível confirmar sua conta na sala Scanner.";
+    $("blockedText").textContent="Não foi possível confirmar sua conta na Central.";
   });
   unsubs.push(off);
 });
