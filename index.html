@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v23 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v24 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -184,7 +184,7 @@
   @keyframes pulsa{50%{opacity:.65}}
   #sendErr{flex:1 0 100%;font-size:15px;font-weight:700}
 
-/* v23 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
+/* v24 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
 :root{--bg:#05070b;--card:rgba(12,21,38,.78);--card2:rgba(8,14,27,.88);--line:rgba(0,174,239,.22);--txt:#eef6ff;--mut:#93aacd;--acc:#00aeef;--acc2:#5b5eff;--cyan:#00aeef}
 body{background:radial-gradient(640px 380px at 88% -8%,rgba(91,94,255,.22),transparent 62%),radial-gradient(620px 380px at -10% 0%,rgba(0,174,239,.20),transparent 58%),linear-gradient(180deg,rgba(0,174,239,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,174,239,.03) 1px,transparent 1px),var(--bg);background-size:auto,auto,34px 34px,34px 34px,auto}
 body.light{--bg:#edf3fb;--card:rgba(255,255,255,.86);--card2:rgba(244,248,255,.94);--line:rgba(26,78,138,.18);--txt:#0d1a2e;--mut:#4f6485}
@@ -220,12 +220,35 @@ body.light #agentOrbit{background:rgba(255,255,255,.92)}
 .orb-btn[data-orb="ambos"]{border-color:rgba(0,174,239,.48);background:linear-gradient(135deg,rgba(0,174,239,.22),rgba(91,94,255,.22))}
 .orbit-sub{display:flex;justify-content:space-between;margin-top:6px;padding:0 4px;font-size:11px;color:var(--mut)}
 @media(max-width:640px){#agentOrbit{top:66px;padding:7px 8px}.orb-btn{font-size:12px;padding:7px 6px;min-height:42px}}
+
+/* v24: botoes maiores + minimizaveis (pedido Thiago 21:25); Live/visual Gemini intactos */
+button{min-height:52px;font-size:16px;padding:13px 18px;border-radius:16px}
+button.small{min-height:48px;font-size:15px;padding:11px 15px}
+#btnCallBoth{font-size:20px;padding:20px 18px;min-height:68px}
+.btn-call-both{font-size:19px;padding:19px 20px;min-height:66px}
+#btnMore,#btnMinComposer{min-height:68px;font-size:17px;padding:16px 16px;border-radius:99px}
+#btnSend{min-height:60px;font-size:17px;padding:14px 22px}
+#composer textarea{min-height:56px;font-size:17px}
+#composer .toolbar button{min-height:54px;font-size:16px}
+#tabbar button{min-height:64px;font-size:15px;padding:10px 16px;flex:1}
+.orb-btn{min-height:64px;font-size:16px;padding:14px 10px}
+.orb-ring{width:20px;height:20px}
+.orb-btn.marcado{outline:3px solid var(--cyan);background:linear-gradient(135deg,rgba(0,174,239,.38),rgba(91,94,255,.34));box-shadow:0 0 18px rgba(0,174,239,.5)}
+#btnMinOrbit{width:100%;min-height:48px;margin-top:8px;font-size:15px}
+body.orbit-min .orbit-row,body.orbit-min .orbit-sub{display:none}
+body.orbit-min #agentOrbit{padding:6px}
+body.composer-min #composer .row,body.composer-min #morePanel,body.composer-min #chatAttachments,body.composer-min #chatAttachmentHint{display:none!important}
+body.composer-min #composer{padding-top:6px;padding-bottom:6px}
+#navBtns button{width:56px;height:56px;font-size:22px}
+details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:center}
+.tool-link{min-height:52px;display:flex;align-items:center;font-size:16px}
+@media(max-width:640px){#composer .toolbar button{font-size:15px;padding:12px 14px}.orb-btn{font-size:15px;min-height:62px;padding:12px 6px}#btnCallBoth{font-size:19px}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v23 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v23</b> · candidata p/ teste no celular</p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v24 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v24</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -342,7 +365,7 @@ body.light #agentOrbit{background:rgba(255,255,255,.92)}
         <button type="button" class="orb-btn" data-orb="ambos" data-call-both><span class="orb-ring"></span>Os dois 🎤</button>
         <button type="button" class="orb-btn" data-orb="Muzi" data-direct="@Muzi"><span class="orb-ring"></span>Muzi</button>
       </div>
-      <div class="orbit-sub"><span>toque num agente pra chamar</span><span>os dois = falar e enviar</span></div>
+      <div class="orbit-sub"><span>marque um agente: resposta lida aqui, sem ir chamar</span><span>os dois = falar e enviar</span></div><button type="button" class="ghost" id="btnMinOrbit" aria-expanded="true">➖ Minimizar botões</button>
     </div>
     <div class="chat-selection-bar" id="chatSelectionBar">
       <button type="button" class="ghost small" id="btnSelectMessages" aria-pressed="false">Selecionar mensagens</button>
@@ -366,6 +389,7 @@ body.light #agentOrbit{background:rgba(255,255,255,.92)}
     <div class="toolbar" style="margin-bottom:8px">
       <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois — toque e fala</button>
       <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
+      <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
       <span class="mut" id="sendErr"></span>
     </div>
     <div id="morePanel" class="hidden">
@@ -860,6 +884,24 @@ let autoSendVoice=false;try{autoSendVoice=localStorage.getItem("centro:auto-send
 function paintAutoSend(){$("btnAutoSend").textContent="🎤➤ Auto-enviar: "+(autoSendVoice?"sim":"não");$("btnAutoSend").setAttribute("aria-pressed",String(autoSendVoice));}
 paintAutoSend();
 // v21: botão único — chama os dois, liga auto-enviar e abre o microfone
+
+// v24: minimizar/expandir + marcar agente (resposta lida aqui, sem ir chamar)
+function paintMin(){
+  const om=document.body.classList.contains("orbit-min"), cm=document.body.classList.contains("composer-min");
+  const bo=$("btnMinOrbit"); if(bo){bo.textContent=om?"➕ Mostrar botões dos agentes":"➖ Minimizar botões";bo.setAttribute("aria-expanded",String(!om));}
+  const bc=$("btnMinComposer"); if(bc){bc.textContent=cm?"➕":"➖";bc.setAttribute("aria-expanded",String(!cm));bc.title=cm?"Expandir botões e campo":"Minimizar botões e campo";}
+}
+try{if(localStorage.getItem("centro:orbit-min")==="1")document.body.classList.add("orbit-min");
+    if(localStorage.getItem("centro:composer-min")==="1")document.body.classList.add("composer-min");}catch(e){}
+paintMin();
+$("btnMinOrbit").onclick=()=>{const on=document.body.classList.toggle("orbit-min");try{localStorage.setItem("centro:orbit-min",on?"1":"0");}catch(e){}paintMin();};
+$("btnMinComposer").onclick=()=>{const on=document.body.classList.toggle("composer-min");try{localStorage.setItem("centro:composer-min",on?"1":"0");}catch(e){}paintMin();};
+// Marcar agente na orbita: destaca, prepara mencao e liga leitura da resposta aqui mesmo.
+document.querySelectorAll(".orb-btn[data-direct]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".orb-btn").forEach(x=>{x.classList.toggle("marcado",x===b);x.setAttribute("aria-pressed",String(x===b));});
+  voz.enable(); $("text").blur();
+  $("sendErr").textContent="✅ "+b.dataset.direct+" marcado — fala ou digita aqui; a resposta chega e é lida nesta tela, sem ir chamar.";
+}));
 $("btnMore").onclick=()=>{const p=$("morePanel"),open=p.classList.toggle("hidden")===false;$("btnMore").setAttribute("aria-expanded",String(open));$("btnMore").textContent=open?"✕ Fechar":"⋯ Mais";};
 document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
   document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
