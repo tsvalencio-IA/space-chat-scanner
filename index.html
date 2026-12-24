@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v30 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v31 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -162,7 +162,7 @@
   header h1{max-width:56%}header p{max-width:57%}
   .tool-link{min-height:56px;display:flex;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--txt);font-weight:700;background:var(--card2)}
   .tool-separator{flex:1 0 100%;font-size:12px;color:var(--mut);margin:8px 0 0}
-  .central-local-voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+  .voice-choice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;max-width:100%}.voice-choice label{min-width:0;flex:1 1 180px}.voice-choice select{display:block;width:100%;max-width:100%;min-width:0}.central-local-voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
   body:not(.tab-chat) .central-local-voice{display:none}
   .central-local-voice span{font-size:12px;max-width:100%}
   #authAlert{position:sticky;top:8px;z-index:9;background:#b45309;color:#fff;border:3px solid #fbbf24;border-radius:14px;padding:14px;margin:10px 0;font-size:17px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
@@ -303,12 +303,37 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
 @media(min-width:641px){header h1,header p{max-width:70%}.centro-settings{position:absolute;right:12px;top:10px;max-width:28%}#btnCallBoth{flex:1 1 260px}}
 @media(max-width:360px){#tools{grid-template-columns:minmax(0,1fr)}.orb-btn{font-size:11px;gap:2px}.orb-ring{width:10px;height:10px;flex-basis:10px}#agentOrbit{padding:6px}.msg-actions{display:flex;margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ouvindo{animation:none!important}}
+/* v31: compositor de uma tarefa por vez; ações secundárias permanecem em Mais */
+#composer .primary-composer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+#composer .primary-composer button{min-width:44px;min-height:46px;padding:8px;font-size:14px;border-radius:12px}
+#composer #btnCallBoth{min-height:48px;font-size:15px}
+#composer #sendErr{grid-column:1/-1}
+#composer #btnMicCancel{grid-column:1/-1}
+#composer .inner>.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:end}
+#composer .inner>.row textarea{width:100%;min-width:0;min-height:52px;font-size:16px}
+#composer #btnMic,#composer #btnSend{min-height:52px;padding:8px 10px;font-size:15px}
+#composer #morePanel{max-height:22dvh;overflow-y:auto;overscroll-behavior:contain}
+#composer #moreToolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:6px}
+#composer .central-local-voice{grid-column:1/-1}
+#composer .central-local-voice details{flex:1 1 100%;min-width:0}
+#composer .central-local-voice summary{min-height:44px;padding:10px 4px;cursor:pointer}
+#composer .voice-choice select{min-height:44px;font-size:16px}
+#btnMinOrbit{width:44px;min-height:44px;margin:4px 0 0 auto;display:block;padding:4px}
+@media(max-width:640px){
+ #tabbar button{min-height:44px;font-size:12px;line-height:1.15;padding:3px}
+ #composer .inner>.row{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+ #composer .inner>.row textarea{grid-column:1/-1;min-height:48px}
+ #composer #btnMic,#composer #btnSend{min-height:44px}
+ #composer #btnMic{grid-row:2;grid-column:1;justify-self:start}
+ #composer #btnSend{grid-row:2;grid-column:2;min-width:104px}
+ body.central-keyboard #composer .primary-composer #btnCallBoth{font-size:13px;min-height:44px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v30 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v30 · chamado por menção</b></p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v31 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v31 · vozes e chamado por menção</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -381,7 +406,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
     <div class="card" id="console">
       <strong>🖥️ Console da parceria</strong>
       <p class="mut">Trabalhamos juntos aqui: Central de projetos, chat, autorização e atalhos.</p>
-      <button type="button" class="btn-call-both" data-call-both>🎙️ Ditar para os dois e enviar</button>
+      <button type="button" class="btn-call-both" data-call-both>🎙️ Falar com os dois</button>
       <details class="mais"><summary>⋯ Mais</summary><div class="row">
         <button type="button" data-direct="@Muzi">💙 Falar com Muzi</button>
         <button type="button" class="ghost" data-direct="@thIAguinho">💚 Falar com thIAguinho</button>
@@ -458,7 +483,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
 
 <div id="composer" class="hidden">
   <div class="inner">
-    <div class="toolbar" style="margin-bottom:8px">
+    <div class="toolbar primary-composer">
       <button id="btnCallBoth" type="button" data-call-both>🎙️ Ditar para os dois e enviar</button>
       <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
       <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
@@ -469,11 +494,10 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
     <div class="toolbar" id="moreToolbar" style="margin-bottom:8px">
       <button class="ghost small" data-mention="@thIAguinho ">@thIAguinho</button>
       <button class="ghost small" data-mention="@Muzi ">@Muzi</button>
-      <button class="ghost small" id="btnMic" type="button">🎤 Falar</button>
       <button class="ghost small" id="btnFile" type="button">📎 Anexar</button>
       <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.txt,.pdf,.zip,.apk,.json,.md">
-      <button class="ghost small" id="btnChatMax" type="button">🗖 Maximizar chat</button>
-      <button class="ghost small" id="btnChatMin" type="button">🗕 Minimizar</button>
+      <button class="ghost small" id="btnChatMax" type="button" aria-label="Maximizar chat" aria-pressed="false" title="Maximizar chat">➕</button>
+      <button class="ghost small" id="btnChatMin" type="button" aria-label="Minimizar conversa" aria-pressed="false" title="Minimizar conversa">➖</button>
       <button class="ghost small" id="btnNotify" type="button">🔔 Ativar notificações</button>
       <button class="ghost small" id="btnWake" type="button" aria-pressed="false">🔆 Manter ativo</button>
       <button class="ghost small" id="btnAutoSend" type="button" aria-pressed="false">🎤➤ Auto-enviar: não</button>
@@ -483,6 +507,7 @@ body.tab-projetos main{padding-bottom:calc(var(--tabbar-h) + var(--keyboard-inse
     <div id="chatAttachments" class="hidden" aria-label="Anexos do rascunho"></div>
     <div class="row">
       <textarea id="text" class="grow" placeholder="Mensagem para o Centro… (cole imagem aqui)" maxlength="4000"></textarea>
+      <button class="ghost" id="btnMic" type="button" aria-label="Ditar mensagem">🎤 Falar</button>
       <button id="btnSend">Enviar</button>
     </div>
   </div>
@@ -554,14 +579,14 @@ window.visualViewport?.addEventListener('scroll',updateComposerSpace);
 document.addEventListener('central-tab-change',()=>requestAnimationFrame(updateComposerSpace));
 document.getElementById('btnChatMax').onclick=e=>{
   const on=document.body.classList.toggle('chat-max'); document.body.classList.remove('chat-min');
-  e.target.textContent=on?'🗗 Restaurar':'🗖 Maximizar chat';
-  document.getElementById('btnChatMin').textContent='🗕 Minimizar';
+  e.target.textContent=on?'↩':'➕';e.target.setAttribute('aria-pressed',String(on));e.target.title=on?'Restaurar chat':'Maximizar chat';e.target.setAttribute('aria-label',e.target.title);
+  const min=document.getElementById('btnChatMin');min.textContent='➖';min.setAttribute('aria-pressed','false');min.title='Minimizar conversa';min.setAttribute('aria-label',min.title);
   if(on) scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 };
 document.getElementById('btnChatMin').onclick=e=>{
   const on=document.body.classList.toggle('chat-min'); document.body.classList.remove('chat-max');
-  e.target.textContent=on?'🗖 Mostrar conversa':'🗕 Minimizar';
-  document.getElementById('btnChatMax').textContent='🗖 Maximizar chat';
+  e.target.textContent=on?'↩':'➖';e.target.setAttribute('aria-pressed',String(on));e.target.title=on?'Mostrar conversa':'Minimizar conversa';e.target.setAttribute('aria-label',e.target.title);
+  const max=document.getElementById('btnChatMax');max.textContent='➕';max.setAttribute('aria-pressed','false');max.title='Maximizar chat';max.setAttribute('aria-label',max.title);
 };
 document.getElementById('btnTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.getElementById('btnBottom').onclick=()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
@@ -569,7 +594,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="config.js"></script>
 <script type="module">
-import { createLocalVoiceMode } from "./centro-live-voz.mjs";
+import { createLocalVoiceMode } from "./centro-live-voz.mjs?v=31";
 import { normalizeWatermark, watermarkOf, mergeWatermarks, unreadCount, messageCopyText, attachmentKind, acceptedAttachment, clipboardImages } from "./chat-enhancements.mjs";
 import { requestWakeSignal, wakeLabel } from "./client-relay.mjs?v=30";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -792,7 +817,7 @@ const micErrorLabel = code => ({
 }[code]||"Falha no microfone. Nenhuma mensagem foi enviada.");
 function paintMic(){
   document.querySelectorAll("[data-call-both]").forEach(b=>{
-    const label=b.querySelector("[data-call-label]")||b; label.textContent=ouvindo?"🔴 Finalizar fala":(b.dataset.orb==="ambos"?"Os dois 🎤":"🎙️ Ditar para os dois e enviar");
+    const label=b.querySelector("[data-call-label]")||b; label.textContent=ouvindo?"🔴 Finalizar fala":(b.dataset.orb==="ambos"?"Os dois 🎤":"🎙️ Falar com os dois");
     b.classList.toggle("ouvindo",ouvindo);
   });
   $("btnMic").textContent=ouvindo?"⏹ Finalizar fala":"🎤 Falar";
@@ -802,7 +827,9 @@ function paintMic(){
 function finishCapture(id,reason){
   const state=micState;if(!state||state.id!==id)return;
   micState=null;rec=null;ouvindo=false;clearTimeout(state.timer);clearTimeout(state.stopTimer);paintMic();
-  if(state.owner!==myUid||state.session!==chatSession||!canUseChat())return;
+  if(reason){try{state.rec.abort();}catch(e){}}
+  if(state.owner!==myUid||state.session!==chatSession||!canUseChat()){voz.reset();return;}
+  voz.resumeAfterUser();
   const error=reason||state.error;
   if(error || !state.final.trim()){
     $("text").value=state.draft;
@@ -830,16 +857,16 @@ function stopCapture(){
 }
 function cancelCapture(){
   const state=micState;if(!state)return;
-  finishCapture(state.id,"aborted");try{state.rec.abort();}catch(e){}
+  try{state.rec.abort();}catch(e){}finishCapture(state.id,"aborted");
 }
 function startMic(both){
   if(ouvindo){stopCapture();return;}
   if(!canUseChat()||sending)return;
   if(!SR){$("sendErr").textContent="Ditado indisponível neste navegador. Use o campo de texto.";return;}
-  voz.interruptForUser();
   const state={id:++captureId,owner:myUid,session:chatSession,both:!!both,
     auto:!!both||autoSendVoice,draft:$("text").value,final:"",error:"",stopping:false,timer:null,stopTimer:null};
   try{state.rec=new SR();}catch(e){$("sendErr").textContent=micErrorLabel("audio-capture");return;}
+  voz.interruptForUser();
   micState=state;rec=state.rec;rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onresult=e=>{
     if(micState!==state||state.error)return;
@@ -1009,8 +1036,8 @@ paintAutoSend();
 // v24: minimizar/expandir + marcar agente (resposta lida aqui, sem ir chamar)
 function paintMin(){
   const om=document.body.classList.contains("orbit-min"), cm=document.body.classList.contains("composer-min");
-  const bo=$("btnMinOrbit"); if(bo){bo.textContent=om?"➕ Mostrar botões dos agentes":"➖ Minimizar botões";bo.setAttribute("aria-expanded",String(!om));}
-  const bc=$("btnMinComposer"); if(bc){bc.textContent=cm?"➕":"➖";bc.setAttribute("aria-expanded",String(!cm));bc.title=cm?"Expandir botões e campo":"Minimizar botões e campo";}
+  const bo=$("btnMinOrbit"); if(bo){bo.textContent=om?"➕":"➖";bo.setAttribute("aria-label",om?"Mostrar botões dos agentes":"Minimizar botões dos agentes");bo.setAttribute("aria-expanded",String(!om));}
+  const bc=$("btnMinComposer"); if(bc){bc.textContent=cm?"➕":"➖";bc.setAttribute("aria-expanded",String(!cm));bc.title=cm?"Expandir botões e campo":"Minimizar botões e campo";bc.setAttribute("aria-label",bc.title);}
 }
 try{if(localStorage.getItem("centro:orbit-min")==="1")document.body.classList.add("orbit-min");
     if(localStorage.getItem("centro:composer-min")==="1")document.body.classList.add("composer-min");}catch(e){}
@@ -1092,7 +1119,7 @@ function checkAuthAlert(list,decisoes){
   });
 }
 onAuthStateChanged(auth, user => {
-  cancelCapture();voz.reset();authenticatedMembers={};expandedMessages.clear();
+  voz.stop();cancelCapture();voz.reset();authenticatedMembers={};expandedMessages.clear();
   clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
   readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();
   $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
@@ -1103,7 +1130,7 @@ onAuthStateChanged(auth, user => {
   const off = onValue(ref(db, ROOM+"/members/"+user.uid), snap => {
     me = snap.val();
     if(!me){
-      voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
@@ -1112,7 +1139,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     if(me.active !== true){
-      voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
+      voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
       show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
