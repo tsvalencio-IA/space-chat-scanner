@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Centro thIAguinho Soluções Digitais · v25 HUD</title>
+<title>Centro thIAguinho Soluções Digitais · v26 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -184,7 +184,7 @@
   @keyframes pulsa{50%{opacity:.65}}
   #sendErr{flex:1 0 100%;font-size:15px;font-weight:700}
 
-/* v25 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
+/* v26 HUD (visual do Gemini, só CSS): vidro, grade, brilho ciano, órbita */
 :root{--bg:#05070b;--card:rgba(12,21,38,.78);--card2:rgba(8,14,27,.88);--line:rgba(0,174,239,.22);--txt:#eef6ff;--mut:#93aacd;--acc:#00aeef;--acc2:#5b5eff;--cyan:#00aeef}
 body{background:radial-gradient(640px 380px at 88% -8%,rgba(91,94,255,.22),transparent 62%),radial-gradient(620px 380px at -10% 0%,rgba(0,174,239,.20),transparent 58%),linear-gradient(180deg,rgba(0,174,239,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,174,239,.03) 1px,transparent 1px),var(--bg);background-size:auto,auto,34px 34px,34px 34px,auto}
 body.light{--bg:#edf3fb;--card:rgba(255,255,255,.86);--card2:rgba(244,248,255,.94);--line:rgba(26,78,138,.18);--txt:#0d1a2e;--mut:#4f6485}
@@ -260,8 +260,8 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v25 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v25</b> · candidata p/ teste no celular</p>
+  <h1><span class="slashes">//</span> Centro th<span class="ia">IA</span>guinho <span class="ver">v26 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v26</b> · candidata p/ teste no celular</p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -305,7 +305,7 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
       <strong>✅ Funções do Centro — status</strong>
       <ul>
         <li>🟢 <b>Botões</b> — grandes e minimizáveis (➖/➕). <span class="mut">Falta você confirmar no celular.</span></li>
-        <li>🟡 <b>Chamar automática</b> — 📣 Chamar os dois envia pros dois; Muzi monitora de 1 em 1 min quando avisado. thIAguinho ainda é repasse manual, sem API paga — não acorda sozinho.</li>
+        <li>🟡 <b>Chamar automática</b> — 📣 Chamar os dois grava a fala final e envia à sala com os dois @. Enviar à sala ainda NÃO acorda os aplicativos: Muzi monitora de 1 em 1 min quando avisado aqui; thIAguinho é repasse manual, sem API paga.</li>
         <li>🟡 <b>Live / voz</b> — toque, fala, pausa e envia; respostas lidas com voz diferente por assistente e param quando você fala. <span class="mut">Falta teste no seu celular.</span></li>
         <li>🟢 <b>Autorização aqui no Centro</b> — quando houver pedido pendente, o cartão grande aparece no topo: é só clicar <b>✅ Autorizar</b> ou <b>⛔ Recusar</b>. <span id="authStatusLine">Sem pedido pendente agora.</span></li>
         <li>🟡 <b>Segundo plano / notificação</b> — ative em ⋯ Mais → 🔔 e 🔆 Manter ativo. Sem API paga, com tela apagada o navegador pode pausar. <span class="mut">Falta teste com tela apagada.</span></li>
@@ -413,7 +413,8 @@ details.mais summary{min-height:52px;font-size:17px;display:flex;align-items:cen
       <button id="btnCallBoth" type="button" data-call-both>📣 Chamar os dois — toque e fala</button>
       <button class="ghost" id="btnMore" type="button" aria-expanded="false" aria-controls="morePanel">⋯ Mais</button>
       <button class="ghost" id="btnMinComposer" type="button" aria-expanded="true" title="Minimizar/expandir botões e campo">➖</button>
-      <span class="mut" id="sendErr"></span>
+      <button id="btnMicCancel" type="button" class="ghost hidden">Cancelar fala</button>
+      <span class="mut" id="sendErr" role="status" aria-live="polite"></span>
     </div>
     <div id="morePanel" class="hidden">
     <div class="toolbar" id="moreToolbar" style="margin-bottom:8px">
@@ -717,53 +718,83 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 // v21: 1 toque fala, pausa (ou 2o toque no botao grande) envia.
 // Causa do v20: continuous=true nunca encerrava sozinho no Android e o
 // "Parar" ficava escondido no Mais; focus() abria o teclado por cima.
-let rec=null, ouvindo=false, callBothMode=false, micFinal="", micHeard="", micBase="", micError="", micTimer=null;
-function spokenText(){return $("text").value.replace(/@Muzi/g,"").replace(/@thIAguinho/g,"").trim();}
+let rec=null, ouvindo=false, captureId=0, micState=null;
+const micErrorLabel = code => ({
+  "not-allowed":"Microfone bloqueado. Permita o microfone nas configurações do site.",
+  "service-not-allowed":"O serviço de ditado foi bloqueado pelo navegador.",
+  "audio-capture":"Microfone indisponível. Confira se outro aplicativo está usando.",
+  "network":"Não consegui conectar o serviço de ditado. Tente novamente.",
+  "no-speech":"Nenhuma fala reconhecida. Tente novamente.",
+  "aborted":"Gravação cancelada."
+}[code]||"Falha no microfone. Nenhuma mensagem foi enviada.");
 function paintMic(){
   document.querySelectorAll("[data-call-both]").forEach(b=>{
-    b.textContent=ouvindo?"🔴 Ouvindo… toque pra enviar":"📣 Chamar os dois — toque e fala";
-    b.classList.toggle("ouvindo",ouvindo);});
-  $("btnMic").textContent=ouvindo?"⏹ Parar e enviar":"🎤 Falar";
+    b.textContent=ouvindo?"🔴 Ouvindo… toque pra finalizar":"📣 Chamar os dois — toque e fala";
+    b.classList.toggle("ouvindo",ouvindo);
+  });
+  $("btnMic").textContent=ouvindo?"⏹ Finalizar fala":"🎤 Falar";
+  $("btnMicCancel").classList.toggle("hidden",!ouvindo);
+  $("btnSend").disabled=ouvindo||sending;
 }
-function finishMic(send){
-  clearTimeout(micTimer); ouvindo=false; paintMic();
-  const both=callBothMode; callBothMode=false;
-  // v22: só envia o que foi ouvido NESTA gravação. Rascunho antigo sozinho
-  // (erro/no-speech/sem fala) nunca é enviado por acidente.
-  if(send && micHeard.trim()){
-    if(both){ const rest=$("text").value.replace(/@Muzi\b/g,"").replace(/@thIAguinho\b/g,"").trim();
-      $("text").value="@Muzi @thIAguinho "+rest; }
-    $("sendErr").textContent="Enviando pros dois…"; $("btnSend").click(); }
-  else if(send){ $("text").value=micBase;
-    $("sendErr").textContent="Não ouvi nada. Toque em Chamar os dois e fala de novo."; }
+function finishCapture(id,reason){
+  const state=micState;if(!state||state.id!==id)return;
+  micState=null;rec=null;ouvindo=false;clearTimeout(state.timer);clearTimeout(state.stopTimer);paintMic();
+  if(state.owner!==myUid||state.session!==chatSession||!canUseChat())return;
+  const error=reason||state.error;
+  if(error || !state.final.trim()){
+    $("text").value=state.draft;
+    $("sendErr").textContent=micErrorLabel(error||"no-speech");return;
+  }
+  // Autoenvio usa exclusivamente fala FINAL desta captura. Nunca envia
+  // texto antigo, anexo pendente, resultado parcial ou fala de outra sessão.
+  const spoken=state.final.trim();
+  const mentions=state.both?"@Muzi @thIAguinho ":"";
+  const clean=state.both?spoken.replace(/@(?:Muzi|thIAguinho)\b/gi,"").trim():spoken;
+  if(!clean){$("text").value=state.draft;$("sendErr").textContent=micErrorLabel("no-speech");return;}
+  if(state.draft.trim()||stagedFiles.length){
+    $("text").value=[mentions+clean,state.draft].filter(Boolean).join(" ");
+    $("sendErr").textContent="Fala pronta. Há rascunho/anexo anterior; confira e toque Enviar.";return;
+  }
+  $("text").value=mentions+clean;
+  if(state.auto){$("sendErr").textContent="Enviando à sala…";$("btnSend").click();}
+  else $("sendErr").textContent="Fala pronta. Toque Enviar.";
+}
+function stopCapture(){
+  const state=micState;if(!state||state.stopping)return;state.stopping=true;
+  try{state.rec.stop();}
+  catch(e){finishCapture(state.id,"aborted");return;}
+  if(micState===state)state.stopTimer=setTimeout(()=>finishCapture(state.id,"aborted"),3000);
+}
+function cancelCapture(){
+  const state=micState;if(!state)return;
+  finishCapture(state.id,"aborted");try{state.rec.abort();}catch(e){}
 }
 function startMic(both){
-  if(!SR){ $("sendErr").textContent="Este navegador não tem ditado por voz. Use o Chrome e digite aqui."; $("text").focus(); return; }
-  if(ouvindo){ try{rec.stop();}catch(e){finishMic(true);} return; } // 2o toque: para e envia
-  voz.interruptForUser(); // Thiago falando: ninguém lê por cima
-  callBothMode=!!both; micError=""; micFinal=""; micHeard=""; micBase=$("text").value.trim();
-  rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
-  rec.onresult=e=>{ let interim=""; micFinal="";
-    for(const r of e.results){ if(r.isFinal) micFinal+=r[0].transcript; else interim+=r[0].transcript; }
-    const heard=(micFinal+" "+interim).trim(); micHeard=heard;
-    $("text").value=(micBase+" "+heard).trim();
-    $("sendErr").textContent="🔴 Ouvindo: "+(heard||"fala agora…");
-    if(micFinal.trim()){ clearTimeout(micTimer); micTimer=setTimeout(()=>{try{rec.stop();}catch(e){}},700); } };
-  rec.onerror=e=>{ micError=(e&&e.error)||"erro"; };
-  rec.onend=()=>{
-    if(micError){ // v22: qualquer erro do mic = não envia (rascunho fica intacto)
-      const err=micError; finishMic(false); $("text").value=micBase;
-      $("sendErr").textContent=(err==="not-allowed"||err==="service-not-allowed")
-        ? "Microfone bloqueado. Toque no cadeado do Chrome e permita o microfone, depois toque em Chamar os dois."
-        : "Não ouvi nada. Toque em Chamar os dois e fala de novo.";
-      return; }
-    finishMic(callBothMode||autoSendVoice); };
-  ouvindo=true; paintMic();
-  $("sendErr").textContent="🔴 Ouvindo… fala agora. Pausou, envia sozinho. Toque de novo pra enviar já.";
-  try{ rec.start(); }catch(e){ ouvindo=false; callBothMode=false; paintMic();
-    $("sendErr").textContent="Microfone não abriu. Toque em Chamar os dois de novo."; }
+  if(ouvindo){stopCapture();return;}
+  if(!canUseChat()||sending)return;
+  if(!SR){$("sendErr").textContent="Ditado indisponível neste navegador. Use o campo de texto.";return;}
+  voz.interruptForUser();
+  const state={id:++captureId,owner:myUid,session:chatSession,both:!!both,
+    auto:!!both||autoSendVoice,draft:$("text").value,final:"",error:"",stopping:false,timer:null,stopTimer:null};
+  try{state.rec=new SR();}catch(e){$("sendErr").textContent=micErrorLabel("audio-capture");return;}
+  micState=state;rec=state.rec;rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{
+    if(micState!==state||state.error)return;
+    let final=[],partial=[];
+    for(const r of e.results||[]){const value=r[0]?.transcript||"";(r.isFinal?final:partial).push(value);}
+    state.final=final.join(" ").trim();
+    const heard=[state.final,partial.join(" ").trim()].filter(Boolean).join(" ");
+    $("sendErr").textContent="🔴 Ouvindo: "+(heard||"fale agora…");
+    if(state.final){clearTimeout(state.timer);state.timer=setTimeout(stopCapture,700);}
+  };
+  rec.onerror=e=>{if(micState!==state)return;state.error=e?.error||"erro";finishCapture(state.id,state.error);};
+  rec.onend=()=>{if(micState===state)finishCapture(state.id,state.error);};
+  ouvindo=true;paintMic();$("sendErr").textContent="Pedindo o microfone…";
+  rec.onstart=()=>{if(micState===state)$("sendErr").textContent="🔴 Ouvindo… fale agora."};
+  try{rec.start();}catch(e){finishCapture(state.id,"audio-capture");}
 }
 $("btnMic").onclick=()=>startMic(false);
+$("btnMicCancel").onclick=cancelCapture;
 // Arquivos escolhidos e imagens coladas passam pelo mesmo rascunho.
 function removeAttachment(entry){
   const i=stagedFiles.indexOf(entry);if(i<0)return;
@@ -869,7 +900,7 @@ $("btnGameReset").onclick=async()=>{
 };
 $("btnSend").onclick = async () => {
   const text=$("text").value.trim();
-  if((!text && !stagedFiles.length) || !canUseChat() || sending)return;
+  if((!text && !stagedFiles.length) || !canUseChat() || sending || ouvindo)return;
   // Captura sessão e identidade; não permite envio remanescente após troca de conta.
   const uid=myUid,name=me.name,session=chatSession,entries=[...stagedFiles];
   const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
@@ -889,7 +920,7 @@ $("btnSend").onclick = async () => {
       await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention:""});
       if(stillAllowed())removeAttachment(entry);
     }
-    if(stillAllowed())$("sendErr").textContent="";
+    if(stillAllowed())$("sendErr").textContent=text && /@(?:Muzi|thIAguinho)\b/i.test(text) ? "Enviado à sala. O despertar dos apps ainda não está conectado." : "Enviado à sala.";
   } catch(e){
     if(stillAllowed())$("sendErr").textContent="Envio interrompido: "+(e.code||e.message||"erro")+". O que não foi enviado fica no rascunho.";
   } finally {
@@ -929,12 +960,9 @@ $("btnMore").onclick=()=>{const p=$("morePanel"),open=p.classList.toggle("hidden
 document.querySelectorAll("[data-call-both]").forEach(b=>b.onclick=()=>{
   document.querySelector('#tabbar [data-tab="tab-chat"]')?.click();
   if(ouvindo){ startMic(true); return; } // 2o toque no botao grande: para e envia
-  const t=$("text");
-  // v22: os dois sempre, uma vez cada, no começo — sem duplicar nem faltar.
-  t.value="@Muzi @thIAguinho "+t.value.replace(/@Muzi\b/g,"").replace(/@thIAguinho\b/g,"").trim();
-  voz.enable(); // v22: chamar os dois também liga a leitura em voz alta das respostas
-  if(!autoSendVoice){autoSendVoice=true;try{localStorage.setItem("centro:auto-send-voice","1");}catch(e){}paintAutoSend();}
-  // v21: SEM t.focus() — teclado abria por cima do compositor no celular.
+  // v26 (patch Live): não altera rascunho nem força auto-enviar persistente.
+  // A gravação desta chamada tem autoenvio próprio, só com fala final.
+  voz.enable(); // chamar os dois também liga a leitura em voz alta das respostas
   startMic(true);
 });
 $("btnAutoSend").onclick=()=>{autoSendVoice=!autoSendVoice;try{localStorage.setItem("centro:auto-send-voice",autoSendVoice?"1":"0");}catch(e){}paintAutoSend();};
@@ -968,7 +996,7 @@ function checkNotifications(list){
   for(const m of list){if(notifySeen.has(m.id)||m.uid===myUid)continue;
     const isAssistant=authenticatedMembers[m.uid]?.role==="assistente";
     if(isAssistant && (document.hidden||!document.hasFocus()))
-      notifyLocal("Centro · "+(m.name||"assistente"),String(m.text||"").replace(/^\[AUTORIZAR\]\s*/,"⚠️ Precisa da sua autorização: ").slice(0,140));}
+      notifyLocal("Centro thIAguinho","Nova mensagem na sua sala.");}
   notifySeen=ids;
 }
 function checkAuthAlert(list,decisoes){
@@ -996,7 +1024,7 @@ function checkAuthAlert(list,decisoes){
   });
 }
 onAuthStateChanged(auth, user => {
-  voz.reset();authenticatedMembers={};expandedMessages.clear();
+  cancelCapture();voz.reset();authenticatedMembers={};expandedMessages.clear();
   clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
   readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();
   $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
