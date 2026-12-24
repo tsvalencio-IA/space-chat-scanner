@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Central thIAguinho Soluções Digitais · v33 HUD</title>
+<title>Central thIAguinho Soluções Digitais · v34 HUD</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070b">
@@ -476,12 +476,21 @@ body.composer-min #replyPreview{display:none!important}
  #composer .inner>.row #btnSend{min-width:62px}
  #composer .inner>.row textarea{min-height:44px;padding:9px 8px}
 }
+
+/* Central: presença verificada, distinta de permissão de acesso. */
+#agentPresence{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 8px;position:sticky;top:var(--header-h);z-index:9;font-size:12px}
+#agentPresence.hidden,body:not(.tab-chat) #agentPresence{display:none!important}
+#agentPresence .presence-agent{display:grid;grid-template-columns:10px auto;gap:1px 6px;align-items:center;flex:1 1 108px;min-width:0}
+#agentPresence .presence-agent i{width:9px;height:9px;border-radius:50%;background:#64748b;border:1px solid #64748b}
+#agentPresence .presence-agent i[data-state=monitoring]{background:#22c55e;border-color:#86efac;box-shadow:0 0 7px #22c55e}
+#agentPresence .presence-agent small{grid-column:2;color:var(--mut);font-size:10px;line-height:1.2}
+#presenceToggle{min-height:34px;font-size:11px}#presenceError{font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v33 HUD</span></h1>
-  <p>Soluções Digitais · HUD da parceria · <b>v33 · respostas e chamado por menção</b></p>
+  <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v34 HUD</span></h1>
+  <p>Soluções Digitais · HUD da parceria · <b>v34 · presença dos assistentes e chamado por menção</b></p>
   <details id="centroSettings" class="centro-settings">
     <summary>⚙️ Configurações</summary>
     <div class="row settings-controls">
@@ -519,6 +528,12 @@ body.composer-min #replyPreview{display:none!important}
       </div>
       <div id="members"></div>
       <p class="mut">Enviar uma menção a <b>@thIAguinho</b> ou <b>@Muzi</b> registra o pedido na sala. A resposta depende do assistente estar acompanhando. Mensagens não podem ser editadas nem apagadas pelo chat.</p>
+    </div>
+    <div id="agentPresence" class="hidden" aria-label="Presença dos assistentes">
+      <span class="presence-agent"><i data-presence-led="thIAguinho" aria-hidden="true"></i><span>thIAguinho</span><small data-presence-text="thIAguinho">Sem confirmação</small></span>
+      <span class="presence-agent"><i data-presence-led="Muzi" aria-hidden="true"></i><span>Muzi</span><small data-presence-text="Muzi">Sem confirmação</small></span>
+      <button type="button" class="ghost small hidden" id="presenceToggle">Iniciar acompanhamento</button>
+      <span id="presenceError" class="hidden" role="status"></span>
     </div>
     <div id="authAlert" class="hidden" role="alert" aria-live="assertive"></div>
     <details class="card" id="funcStatus">
@@ -748,6 +763,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="config.js"></script>
 <script type="module">
+import { presenceState, LEASE_MS } from "./presence-state.mjs";
 import { createLocalVoiceMode } from "./centro-live-voz.mjs?v=31";
 import { normalizeWatermark, watermarkOf, mergeWatermarks, unreadCount, messageCopyText, attachmentKind, acceptedAttachment, clipboardImages } from "./chat-enhancements.mjs";
 import { requestWakeSignal, wakeLabel } from "./client-relay.mjs?v=30";
@@ -1330,7 +1346,7 @@ function checkAuthAlert(list,decisoes){
 }
 onAuthStateChanged(auth, user => {
   voz.stop();cancelCapture();voz.reset();authenticatedMembers={};expandedMessages.clear();
-  clearSubs();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
+  clearSubs();resetPresence();roomStarted=false;chatSession++;sending=false;me=null;myUid=user?user.uid:null;
   readWatermark=null;historyLoaded=false;lastMessages=[];notifySeen=null;$("authAlert")?.classList.add("hidden");stopSelection();clearAttachments();clearReply();
   $("msgs").replaceChildren();$("text").value="";$("sendErr").textContent="";
   $("chatCopyStatus").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
@@ -1343,7 +1359,7 @@ onAuthStateChanged(auth, user => {
       voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();clearReply();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
-      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);resetPresence();
       $("blockedTitle").textContent="Conta sem acesso à sala";
       $("blockedText").textContent="Esta conta não é uma das três contas da Central.";
       return;
@@ -1352,7 +1368,7 @@ onAuthStateChanged(auth, user => {
       voz.stop();cancelCapture();voz.reset();chatSession++;sending=false;clearAttachments();stopSelection();clearReply();
       $("text").value="";$("sendErr").textContent="";$("chatCopyManual").value="";if($("chatCopyDialog").open){const d=$("chatCopyDialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
       $("btnSend").disabled=false;$("btnFile").disabled=false;$("text").disabled=false;refreshBadge();
-      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);
+      show("room",false); show("composer",false); show("navBtns",false); show("tabbar",false); show("blocked",true);resetPresence();
       $("blockedTitle").textContent="Acesso pausado";
       $("blockedText").textContent=me.name+", seu acesso foi pausado pelo Thiago (gestor).";
       return;
@@ -1369,11 +1385,62 @@ onAuthStateChanged(auth, user => {
   unsubs.push(off);
 });
 
+
+let presenceLeases={}, presenceConnected=false, presenceOffset=null, presenceReadable=false,presenceTimer=0,presencePending=false,presenceUnsubs=[];
+function resetPresence(){
+ presenceUnsubs.forEach(u=>{try{u();}catch(e){}});presenceUnsubs=[];
+  clearTimeout(presenceTimer);presenceTimer=0;presenceLeases={};presenceConnected=false;presenceOffset=null;presenceReadable=false;presencePending=false;
+  $("agentPresence").classList.add("hidden");$("presenceToggle").classList.add("hidden");$("presenceRenew")?.classList.add("hidden");$("presenceError").classList.add("hidden");
+}
+function paintPresence(){
+ clearTimeout(presenceTimer);presenceTimer=0;
+ const bar=$("agentPresence"),toggle=$("presenceToggle");
+ if(!canUseChat()){bar.classList.add("hidden");return;}
+ bar.classList.remove("hidden");
+ const now=Date.now()+(presenceOffset??0);let deadline=Infinity;
+ for(const name of ["thIAguinho","Muzi"]){
+  const entry=Object.entries(authenticatedMembers).find(([,m])=>m.name===name&&m.role==="assistente");
+  const lease=entry?presenceLeases[entry[0]]:null;
+  const state=entry?presenceState({member:entry[1],lease,connected:presenceConnected&&presenceReadable,offsetKnown:Number.isFinite(presenceOffset),now}):"unknown";
+  const label=state==="monitoring"?"Acompanhando":state==="idle"?"Sem sessão ativa":state==="paused"?"Acesso pausado":"Sem confirmação";
+  const led=bar.querySelector('[data-presence-led="'+name+'"]'),text=bar.querySelector('[data-presence-text="'+name+'"]');
+  if(led.dataset.state!==state)led.dataset.state=state;if(text.textContent!==label)text.textContent=label;
+  if(state==="monitoring")deadline=Math.min(deadline,lease.ts+LEASE_MS);
+ }
+ const own=presenceState({member:me,lease:presenceLeases[myUid],connected:presenceConnected&&presenceReadable,offsetKnown:Number.isFinite(presenceOffset),now});
+ toggle.classList.toggle("hidden",me.role!=="assistente");
+ toggle.textContent=own==="monitoring"?"Encerrar acompanhamento":"Iniciar acompanhamento";
+ renewPresence.classList.toggle("hidden",me.role!=="assistente"||own!=="monitoring");renewPresence.disabled=presencePending;toggle.disabled=presencePending||!presenceConnected||!presenceReadable||!Number.isFinite(presenceOffset);
+ if(Number.isFinite(deadline))presenceTimer=setTimeout(paintPresence,Math.max(20,deadline-now+10));
+}
+async function updatePresence(state){
+ if(!canUseChat()||me.role!=="assistente"||!presenceConnected||!presenceReadable||!Number.isFinite(presenceOffset)||presencePending)return;
+ const uid=myUid,session=chatSession;presencePending=true;paintPresence();
+ try{await set(ref(db,ROOM+"/assistantPresence/"+uid),{state,ts:serverTimestamp()});if(chatSession===session&&myUid===uid)$("presenceError").classList.add("hidden");}
+ catch(e){if(chatSession===session&&myUid===uid){$("presenceError").textContent="Presença não confirmada";$("presenceError").classList.remove("hidden");}}
+ finally{if(chatSession===session&&myUid===uid){presencePending=false;paintPresence();}}
+}
+$("presenceToggle").onclick=()=>{
+ const own=presenceState({member:me,lease:presenceLeases[myUid],connected:presenceConnected&&presenceReadable,offsetKnown:Number.isFinite(presenceOffset),now:Date.now()+(presenceOffset??0)});
+ updatePresence(own==="monitoring"?"idle":"monitoring");
+};
+// Renova explicitamente apenas durante um atendimento real, nunca pelo login.
+const renewPresence=document.createElement("button");renewPresence.id="presenceRenew";renewPresence.className="ghost small hidden";renewPresence.type="button";renewPresence.textContent="Renovar acompanhamento";
+$("presenceToggle").after(renewPresence);renewPresence.onclick=()=>updatePresence("monitoring");
+function subscribePresence(){
+ const epoch=chatSession;
+ const current=()=>epoch===chatSession&&canUseChat();
+ const offC=onValue(ref(db,".info/connected"),snap=>{if(current()){presenceConnected=snap.val()===true;paintPresence();}},()=>{presenceConnected=false;paintPresence();});
+ const offT=onValue(ref(db,".info/serverTimeOffset"),snap=>{if(current()){presenceOffset=typeof snap.val()==="number"?snap.val():null;paintPresence();}},()=>{presenceOffset=null;paintPresence();});
+ const offL=onValue(ref(db,ROOM+"/assistantPresence"),snap=>{if(current()){presenceReadable=true;presenceLeases=snap.val()||{};paintPresence();}},()=>{if(current()){presenceReadable=false;presenceLeases={};paintPresence();}});
+ presenceUnsubs.push(offC,offT,offL);
+}
+
 let roomStarted=false;
 function startRoom(){
-  if(roomStarted) return; roomStarted=true;
+  if(!presenceUnsubs.length)subscribePresence();if(roomStarted) {paintPresence();return;} roomStarted=true;
   const offM = onValue(ref(db, ROOM+"/members"), snap => {
-    const members = snap.val()||{};authenticatedMembers=members;voz.decorate();
+    const members = snap.val()||{};authenticatedMembers=members;voz.decorate();paintPresence();
     $("members").innerHTML = Object.entries(members)
       .sort((a,b)=>(a[1].role==="gestor"?-1:1)-(b[1].role==="gestor"?-1:1))
       .map(([uid,m])=>{
