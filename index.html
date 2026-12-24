@@ -771,6 +771,19 @@ const CHAT_KEY_PREFIX="centro:chat-read:v1:";
 let authenticatedMembers={}, expandedMessages=new Set();
 let replyDraftId=null;
 const validReplyId=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
+// Compatibilidade com schema efetivo: somente text; sem campo novo no RTDB.
+// Prefixo humano reconhecível em clientes antigos, corpo intacto depois da 1ª linha.
+function parseReplyEnvelope(text){
+  if(typeof text!=="string")return {text:"",replyTo:null};
+  const m=text.match(/^↪ Resposta a \[([A-Za-z0-9_-]{1,128})\]\n([\s\S]+)$/);
+  // Não interpretar anexos antigos nem protocolos de controle no conteúdo citado.
+  if(!m||/^\s*\[(?:ARQUIVO:|AUTORIZAR\]|AUTORIZADO:|RECUSADO:)/i.test(m[2]))return {text,replyTo:null};
+  return {text:m[2],replyTo:m[1]};
+}
+function replyText(text,id){
+  if(!id)return text;
+  return "↪ Resposta a ["+id+"]\n"+text;
+}
 function replyTarget(id){return validReplyId(id)?lastMessages.find(m=>m.id===id):null;}
 function replyExcerpt(m){
   const text=typeof m?.text==="string"?m.text:"";
@@ -1179,7 +1192,13 @@ $("btnSend").onclick = async () => {
   const uid=myUid,name=me.name,session=chatSession,entries=[...stagedFiles];
   let replyId=replyDraftId;
   if(replyId&&!replyTarget(replyId)){$("sendErr").textContent="Mensagem original não disponível. Remova a citação para enviar.";return;}
-  const replyFields=()=>replyId?{replyTo:replyId}:{};
+  // Anexo mantém o formato [ARQUIVO:...] original para o cliente antigo.
+  if(replyId&&!text){$("sendErr").textContent="Para responder com um anexo, escreva uma mensagem; o arquivo seguirá intacto.";return;}
+  if(replyId&&/^\s*\[(?:ARQUIVO:|AUTORIZAR\]|AUTORIZADO:|RECUSADO:)/i.test(text)){
+    $("sendErr").textContent="A resposta precisa ser uma mensagem normal, não um comando de controle.";return;
+  }
+  const storedText=replyText(text,replyId);
+  if(storedText.length>900000){$("sendErr").textContent="Mensagem excede o limite do banco. Encurte a resposta.";return;}
   const replySent=()=>{if(replyId){replyId=null;if(stillAllowed())clearReply();}};
   const stillAllowed=()=>session===chatSession && uid===myUid && canUseChat();
   let signalPromise=Promise.resolve("not_requested");
@@ -1189,7 +1208,7 @@ $("btnSend").onclick = async () => {
     if(text){
       const mm=text.match(/@(Muzi|thIAguinho)\b/); const mention=mm?mm[1]:""; // os dois vão no texto; campo guarda a 1ª menção (regra do banco)
       const sentRef=push(ref(db,ROOM+"/messages"));
-      await set(sentRef,{uid,name,text,ts:serverTimestamp(),mention,...replyFields()});
+      await set(sentRef,{uid,name,text:storedText,ts:serverTimestamp(),mention});
       replySent();
       if(stillAllowed())$("text").value="";
       if(stillAllowed()&&name!=="thIAguinho")signalPromise=requestWakeSignal({auth,uid,messageId:sentRef.key,text,stillAllowed});
@@ -1199,8 +1218,7 @@ $("btnSend").onclick = async () => {
       $("sendErr").textContent="Preparando "+entry.file.name+"…";
       const text=await prepareAttachment(entry.file);
       if(!stillAllowed())break;
-      await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention:"",...replyFields()});
-      replySent();
+      await set(push(ref(db,ROOM+"/messages")),{uid,name,text,ts:serverTimestamp(),mention:""});
       if(stillAllowed())removeAttachment(entry);
     }
     const signalStatus=await signalPromise;
@@ -1374,7 +1392,7 @@ function startRoom(){
   const q = query(ref(db, ROOM+"/messages"), orderByChild("ts"), limitToLast(300));
   const offMsg = onValue(q, snap => {
     if(!canUseChat())return;
-    const list=[]; snap.forEach(c=>{list.push({...c.val(),id:c.key});});
+    const list=[]; snap.forEach(c=>{const raw=c.val()||{};list.push({...raw,...parseReplyEnvelope(raw.text),id:c.key});});
     const decisoes = {};
     list.forEach(m=>{ const d=(m.text||"").match(/^\[(AUTORIZADO|RECUSADO):([^\]]+)\]/); if(d) decisoes[d[2]]=d[1]; });
     const _sm=document.getElementById("statMsg"); if(_sm) _sm.textContent=list.length;
