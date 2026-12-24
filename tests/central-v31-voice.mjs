@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createLocalVoiceMode} from '../centro-live-voz.mjs';
+class Node {constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.dataset={};} append(...nodes){this.children.push(...nodes)} replaceChildren(){this.children=[]} setAttribute(k,v){this.attrs[k]=v} querySelectorAll(){return []} remove(){}}
+let voices=[{name:'A',voiceURI:'a',lang:'pt-BR',localService:true},{name:'B',voiceURI:'b',lang:'pt-BR',localService:true},{name:'Remote',voiceURI:'r',lang:'pt-BR',localService:false}];
+const synth={history:[],cancelled:0,getVoices(){return voices},speak(u){this.history.push(u)},cancel(){this.cancelled++}};
+class U{constructor(text){this.text=text}}
+const controls=new Node('root'),messagesRoot=new Node('messages'),data=new Map();
+const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+const rootDocument={createElement:t=>new Node(t)};
+let usable=true;
+const voice=createLocalVoiceMode({controls,messagesRoot,getUid:()=> 'thiago',isAssistantVoice:m=>m.uid!=='stranger',canUse:()=>usable,rootDocument,synth,Utterance:U,storage});
+const m=(id,name,ts=Number(id))=>({id,ts,name,uid:name,text:'Mensagem '+id});
+const old=m('1','Muzi'),a=m('2','thIAguinho'),b=m('3','Muzi'),c=m('4','thIAguinho');
+assert.equal(voice.enable(),true);voice.update([old]);assert.equal(synth.history.length,0);
+voice.update([old,a]);assert.equal(synth.history.at(-1).voice.voiceURI,'b');
+const first=synth.history.at(-1);voice.interruptForUser();assert.equal(synth.cancelled,1);
+voice.update([old,a,b,c]);voice.update([old,a,b,c]);assert.equal(synth.history.length,1);
+first.onend();assert.equal(synth.history.length,1);voice.listen('1');assert.equal(synth.history.length,1);
+voice.resumeAfterUser();assert.equal(synth.history.length,2);assert.equal(synth.history.at(-1).text,first.text);
+synth.history.at(-1).onend();assert.equal(synth.history.at(-1).voice.voiceURI,'a');
+synth.history.at(-1).onend();assert.equal(synth.history.at(-1).voice.voiceURI,'b');synth.history.at(-1).onend();
+voice.update([old,a,b,c]);assert.equal(synth.history.length,4);
+const detail=controls.children[0].children.at(-1),select=detail.children[1].children[0].children[0],sample=detail.children[1].children[1];
+select.value='a';select.onchange();assert.match([...data.values()][0],/"thIAguinho":"a"/);sample.onclick();assert.equal(synth.history.at(-1).voice.voiceURI,'a');synth.history.at(-1).onend();
+voice.interruptForUser();sample.onclick();assert.equal(synth.history.length,5);
+voice.update([old,a,b,c,m('5','Muzi')]);voice.stop();voice.resumeAfterUser();assert.equal(synth.history.length,5);
+voice.reset();voice.enable();voice.update([m('5','Muzi')]);assert.equal(synth.history.length,5);
+voice.update([m('5','Muzi'),m('6','Muzi')]);assert.equal(synth.history.at(-1).voice.voiceURI,'b');
+voice.interruptForUser();usable=false;voice.resumeAfterUser();assert.equal(synth.history.length,6);
+console.log('PASS: baseline history skip; distinct local defaults; mid-utterance cancel; late callback guard; queued dedup; manual/sample blocked during mic; explicit choice persists; other default avoids selected; stop/reset/logout behavior');
