@@ -19,7 +19,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK from Google
+        shell: bash
+        run: |
+          SDK="$RUNNER_TEMP/central-android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fLsS --retry 2 https://dl.google.com/android/repository/platform-35_r02.zip -o "$RUNNER_TEMP/platform.zip"
+          curl -fLsS --retry 2 https://dl.google.com/android/repository/build-tools_r35_linux.zip -o "$RUNNER_TEMP/buildtools.zip"
+          curl -fLsS --retry 2 https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip -o "$RUNNER_TEMP/platformtools.zip"
+          unzip -q "$RUNNER_TEMP/platform.zip" -d "$SDK/platforms"
+          unzip -q "$RUNNER_TEMP/buildtools.zip" -d "$SDK/build-tools"
+          mv "$SDK/build-tools/android-15" "$SDK/build-tools/35.0.0"
+          unzip -q "$RUNNER_TEMP/platformtools.zip" -d "$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
       - run: gradle -p android-central :app:assembleDebug :app:testDebugUnitTest
       - uses: actions/upload-artifact@v4
         with:
