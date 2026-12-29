@@ -607,7 +607,7 @@ body.composer-min #replyPreview{display:none!important}
       <strong>🏢 Central thIAguinho Soluções Digitais</strong>
       <p class="mut">Projetos, repositórios e sistemas — status, progresso e checklist. Thiago edita/exclui; assistentes atualizam o andamento.</p>
       <button type="button" id="btnProjectVoice" data-call-both>🎙️ Ditar para os dois e enviar</button>
-      <div id="projects"></div>
+      <section id="comprasPesquisa" class="card" style="margin:10px 0"><strong>Pesquisa de compras dos usuários</strong><p class="mut">Pedidos anônimos por produto e região. Pesquise o item primeiro, confirme a fonte, a promoção e a filial antes do cadastro.</p><button type="button" id="comprasRefresh" style="min-height:44px">Atualizar pedidos</button><p id="comprasStatus" class="mut" aria-live="polite">Abra a fila para consultar pedidos.</p><div id="comprasJobs"></div></section><div id="projects"></div>
       <div id="projForm" class="hidden">
         <label>Nome do projeto</label><input id="pName" placeholder="Ex.: OTThi World">
         <label>Tipo</label><input id="pKind" placeholder="Jogo, scanner, oficina, adega, curso…">
@@ -1556,6 +1556,29 @@ function startRoom(){
   const offG = onValue(ref(db, ROOM+"/game"), snap=>renderGame(snap.val()||{board:".........",turn:"X"}), ()=>{});
   unsubs.push(offM, offMsg, offP, offG);
 }
+
+const COMPRAS_QUEUE_ENDPOINT='https://mercadoria-rp.vercel.app/api/regional-collect';
+let comprasEpoch=0,comprasBusy=false;
+async function comprasCall(input){
+ if(!me||me.active!==true||!auth.currentUser)throw Error('Entre na Central.');
+ const token=await auth.currentUser.getIdToken();
+ const r=await fetch(COMPRAS_QUEUE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(input),cache:'no-store'});
+ const data=await r.json();if(!r.ok)throw Error(data.error||'Fila indisponível.');return data;
+}
+function comprasLabel(t){return ({pending:'Aguardando pesquisa',working:'Em pesquisa',review:'Revisão pendente',completed:'Pesquisa registrada',blocked:'Fontes insuficientes'})[t]||'Status desconhecido';}
+async function comprasLoad(){
+ if(comprasBusy)return;complReq();const ep=++comprasEpoch,owner=myUid;comprasBusy=true;$('comprasRefresh').disabled=true;$('comprasStatus').textContent='Consultando fila de produtos…';
+ try{const r=await comprasCall({op:'centralQueue'});if(ep!==comprasEpoch||owner!==myUid)return;const root=$('comprasJobs');root.replaceChildren();$('comprasStatus').textContent=r.total+' pedido(s) hoje; '+r.jobs.length+' exibido(s).';
+ for(const job of r.jobs){const card=document.createElement('article');card.className='card';card.style.margin='8px 0';const name=document.createElement('strong');name.textContent=job.term;
+ const info=document.createElement('p');info.className='mut';info.textContent=job.municipio+' / '+job.uf+' · '+comprasLabel(job.status)+(job.assignedTo?' · '+job.assignedTo:'');
+ const query=job.term+' promoção oferta '+job.municipio+' '+job.uf;const copy=document.createElement('button');copy.type='button';copy.textContent='Copiar consulta';copy.style.minHeight='44px';copy.onclick=async()=>{try{await navigator.clipboard.writeText(query);copy.textContent='Copiado';}catch{const t=document.createElement('textarea');t.value=query;card.append(t);t.select();}};
+ const claim=document.createElement('button');claim.type='button';claim.textContent='Assumir pesquisa';claim.style.minHeight='44px';claim.disabled=job.status==='completed';claim.onclick=async()=>{claim.disabled=true;try{await comprasCall({op:'centralClaim',id:job.id});await comprasLoad();}catch(e){$('comprasStatus').textContent=e.message;claim.disabled=false;}};
+ card.append(name,info,copy,claim);if(job.note){const note=document.createElement('p');note.textContent=job.note;card.append(note)}root.append(card);}
+ }catch(e){if(ep===comprasEpoch)$('comprasStatus').textContent=e.message;}finally{if(ep===comprasEpoch){comprasBusy=false;$('comprasRefresh').disabled=false;}}
+}
+function complReq(){if(!me||me.active!==true)throw Error('Acesso não liberado.')}
+$('comprasRefresh').onclick=()=>comprasLoad();
+onAuthStateChanged(auth,()=>{++comprasEpoch;comprasBusy=false;$('comprasJobs').replaceChildren();$('comprasStatus').textContent='Abra a fila para consultar pedidos.';$('comprasRefresh').disabled=false;});
 </script>
 </body>
 </html>
