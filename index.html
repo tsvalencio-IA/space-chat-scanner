@@ -403,7 +403,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 #composer #btnSend{background:linear-gradient(135deg,var(--acc),var(--acc2))}
 #composer #sendErr{font-size:13px;line-height:1.3;margin:0}
 #composer #sendErr:empty{display:none}
-#tabbar,body.light #tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ds-surface-glass);border-color:var(--line);box-shadow:var(--ds-shadow-sm)}
+#tabbar,body.light #tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--ds-surface-glass);border-color:var(--line);box-shadow:var(--ds-shadow-sm)}
 #tabbar button{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;gap:3px;min-height:52px;max-width:none;min-width:0;width:100%;border-radius:12px;color:var(--mut);font-size:12px;font-weight:700;background:transparent;padding:4px 2px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
 #tabbar button.on{color:var(--cyan);background:var(--ds-accent-soft)}
 #tabbar svg{display:block;width:20px;height:20px;flex:none}
@@ -413,7 +413,7 @@ body.tab-tools #console{display:block}body.tab-tools #console .btn-call-both{mar
 #tools .tool-link,#tools button{background:var(--ds-surface-2);border-color:var(--line);border-radius:var(--ds-radius-md);min-width:0;min-height:52px;padding:12px;font-size:14px}
 #tools .tool-link{box-shadow:none}
 #authAlert{border-color:var(--ds-warning)}#authAlert .btn-auth-yes{color:#fff}#authAlert .btn-auth-no{color:#991b1b}
-@media(min-width:641px){#tabbar{grid-template-columns:repeat(4,minmax(0,160px));justify-content:center}.card{padding:18px}.centro-settings{top:8px}}
+@media(min-width:641px){#tabbar{grid-template-columns:repeat(5,minmax(0,160px));justify-content:center}.card{padding:18px}.centro-settings{top:8px}}
 @media(max-width:640px){
  header{grid-template-columns:minmax(0,1fr) auto;padding-block:6px;column-gap:6px}
  header h1{font-size:clamp(14px,4.1vw,19px);white-space:normal;min-width:0}
@@ -489,7 +489,7 @@ body.composer-min #replyPreview{display:none!important}
 .typing-signal{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:11px;font-weight:900;line-height:1;color:var(--cyan);margin-inline:3px;letter-spacing:1px;white-space:nowrap}
 .typing-signal.hidden{display:none!important}
 </style>
-</head>
+<style>#comprasCanal{display:none}body.tab-compras #comprasCanal{display:block}body.tab-compras #room>.hero,body.tab-compras #room>.stats,body.tab-compras #console,body.tab-compras #central,body.tab-compras #membersCard,body.tab-compras #game,body.tab-compras #msgs,body.tab-compras #agentOrbit,body.tab-compras #agentPresence,body.tab-compras #chatSelectionBar,body.tab-compras #navBtns{display:none!important}#comprasMsgs{display:grid;gap:8px;margin:10px 0;overflow-wrap:anywhere}#comprasMsgs .msg{width:100%;max-width:100%;box-sizing:border-box}#comprasComposer textarea{display:block;width:100%;box-sizing:border-box;min-height:52px}#comprasComposer .row button{min-height:44px;flex:1}#comprasBadge{position:absolute;right:4px;top:2px;color:#fff;background:#dc2626;font-size:10px;border-radius:10px;padding:2px 5px}#comprasBadge[hidden]{display:none}</style></head>
 <body>
 <header>
   <h1><span class="slashes">//</span> Central th<span class="ia">IA</span>guinho <span class="ver">v34 HUD</span></h1>
@@ -607,7 +607,7 @@ body.composer-min #replyPreview{display:none!important}
       <strong>🏢 Central thIAguinho Soluções Digitais</strong>
       <p class="mut">Projetos, repositórios e sistemas — status, progresso e checklist. Thiago edita/exclui; assistentes atualizam o andamento.</p>
       <button type="button" id="btnProjectVoice" data-call-both>🎙️ Ditar para os dois e enviar</button>
-      <section id="comprasPesquisa" class="card" style="margin:10px 0"><strong>Pesquisa de compras dos usuários</strong><p class="mut">Pedidos anônimos por produto e região. Pesquise o item primeiro, confirme a fonte, a promoção e a filial antes do cadastro.</p><button type="button" id="comprasRefresh" style="min-height:44px">Atualizar pedidos</button><p id="comprasStatus" class="mut" aria-live="polite">Abra a fila para consultar pedidos.</p><div id="comprasJobs"></div></section><div id="projects"></div>
+      <button type="button" data-goto="tab-compras" class="ghost" style="min-height:44px;width:100%">🛒 Abrir canal Compras</button><div id="projects"></div>
       <div id="projForm" class="hidden">
         <label>Nome do projeto</label><input id="pName" placeholder="Ex.: OTThi World">
         <label>Tipo</label><input id="pKind" placeholder="Jogo, scanner, oficina, adega, curso…">
@@ -636,6 +636,12 @@ body.composer-min #replyPreview{display:none!important}
       <button type="button" class="ghost small hidden" id="btnCancelSelection">Cancelar seleção</button>
       <p class="mut chat-copy-note" id="chatCopyStatus" role="status" aria-live="polite"></p>
     </div>
+    <section id="comprasCanal" class="card" aria-label="Canal Compras">
+      <h2 style="margin:0 0 6px"># Compras</h2><p class="mut">Thiago · thIAguinho · Muzi · MercadorIA</p>
+      <details id="comprasFila"><summary style="min-height:44px;padding:8px">Pedidos e pesquisas</summary>      <section id="comprasPesquisa" class="card" style="margin:10px 0"><strong>Pesquisa de compras dos usuários</strong><p class="mut">Pedidos anônimos por produto e região. Pesquise o item primeiro, confirme a fonte, a promoção e a filial antes do cadastro.</p><button type="button" id="comprasRefresh" style="min-height:44px">Atualizar pedidos</button><p id="comprasStatus" class="mut" aria-live="polite">Abra a fila para consultar pedidos.</p><div id="comprasJobs"></div></section></details>
+      <p id="comprasChatStatus" class="mut" aria-live="polite"></p><div id="comprasMsgs" aria-live="polite"></div>
+      <form id="comprasComposer"><label for="comprasText">Mensagem no canal Compras</label><textarea id="comprasText" rows="2" maxlength="4000" placeholder="Escreva para a equipe de compras"></textarea><div class="row"><button type="button" class="ghost" id="comprasMention">Marcar os dois</button><button type="submit" id="comprasSend">Enviar</button></div></form>
+    </section>
     <div id="msgs" aria-live="polite"></div>
     <dialog id="chatCopyDialog">
       <strong>Cópia manual</strong>
@@ -692,6 +698,7 @@ body.composer-min #replyPreview{display:none!important}
   <button data-tab="tab-inicio" class="on" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg><span>Início</span></button>
   <button data-tab="tab-projetos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Projetos</span></button>
   <button data-tab="tab-chat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.2A8.5 8.5 0 1 1 21 12Z"/></svg><span id="chatBadge">0</span><span>Chat</span></button>
+  <button data-tab="tab-compras"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 3h3l3 12h12l2-8H6M9 19h.01M19 19h.01"/></svg><span id="comprasBadge" hidden>0</span><span>Compras</span></button>
   <button data-tab="tab-tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ferramentas</span></button>
 </nav>
 <button id="btnInstall" class="hidden" style="position:fixed;right:14px;bottom:120px;z-index:5">Instalar Central</button>
@@ -723,7 +730,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>openChatDraft(
 document.querySelectorAll('[data-direct]').forEach(b=>b.onclick=()=>openChatDraft(b.dataset.direct+' ',true));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('#tabbar [data-tab="'+b.dataset.goto+'"]')?.click());
 document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
-  document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo','tab-tools');
+  document.body.classList.remove('tab-inicio','tab-projetos','tab-chat','tab-jogo','tab-tools','tab-compras');
   document.body.classList.add(b.dataset.tab);
   document.querySelectorAll('#tabbar [data-tab]').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
   if(b.dataset.tab==='tab-chat') scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
@@ -1379,7 +1386,7 @@ onAuthStateChanged(auth, user => {
     show("blocked",false); show("room",true); show("composer",true); show("navBtns",true); show("tabbar",true);
     $("meName").textContent = me.name;
     $("meRole").textContent = me.role==="gestor" ? "· gestor" : "· assistente";
-    startRoom();refreshBadge();
+    startRoom();refreshBadge();comprasStart();
   }, () => {
     show("blocked",true);
     $("blockedTitle").textContent="Sem acesso à sala";
@@ -1568,17 +1575,26 @@ async function comprasCall(input){
 function comprasLabel(t){return ({pending:'Aguardando pesquisa',working:'Em pesquisa',review:'Revisão pendente',completed:'Pesquisa registrada',blocked:'Fontes insuficientes'})[t]||'Status desconhecido';}
 async function comprasLoad(){
  if(comprasBusy)return;complReq();const ep=++comprasEpoch,owner=myUid;comprasBusy=true;$('comprasRefresh').disabled=true;$('comprasStatus').textContent='Consultando fila de produtos…';
- try{const r=await comprasCall({op:'centralQueue'});if(ep!==comprasEpoch||owner!==myUid)return;const root=$('comprasJobs');root.replaceChildren();$('comprasStatus').textContent=r.total+' pedido(s) hoje; '+r.jobs.length+' exibido(s).';
+ try{const r=await comprasCall({op:'centralQueue'});if(ep!==comprasEpoch||owner!==myUid)return;comprasKnown=new Map(r.jobs.map(j=>[j.id,j]));comprasRender();const root=$('comprasJobs');root.replaceChildren();$('comprasStatus').textContent=r.total+' pedido(s) hoje; '+r.jobs.length+' exibido(s).';
  for(const job of r.jobs){const card=document.createElement('article');card.className='card';card.style.margin='8px 0';const name=document.createElement('strong');name.textContent=job.term;
  const info=document.createElement('p');info.className='mut';info.textContent=job.municipio+' / '+job.uf+' · '+comprasLabel(job.status)+(job.assignedTo?' · '+job.assignedTo:'');
- const query=job.term+' promoção oferta '+job.municipio+' '+job.uf;const copy=document.createElement('button');copy.type='button';copy.textContent='Copiar consulta';copy.style.minHeight='44px';copy.onclick=async()=>{try{await navigator.clipboard.writeText(query);copy.textContent='Copiado';}catch{const t=document.createElement('textarea');t.value=query;card.append(t);t.select();}};
+ const area=Array.isArray(job.area)?job.area:Object.values(job.area||{});const locais=area.length?area.map(x=>x.cidade+' '+x.uf).join('; '):job.municipio+' '+job.uf;const query=job.term+' (promoção OR promocional OR oferta OR ofertas OR liquidação) | raio de 50 km | municípios de pesquisa: '+locais+' | confirme filial, endereço, coordenadas, preço, condição e validade em fonte oficial';info.textContent+=' · raio 50 km'+(area.length?' · '+area.length+' municípios':'');const copy=document.createElement('button');copy.type='button';copy.textContent='Copiar consulta';copy.style.minHeight='44px';copy.onclick=async()=>{try{await navigator.clipboard.writeText(query);copy.textContent='Copiado';}catch{const t=document.createElement('textarea');t.value=query;card.append(t);t.select();}};
  const claim=document.createElement('button');claim.type='button';claim.textContent='Assumir pesquisa';claim.style.minHeight='44px';claim.disabled=job.status==='completed';claim.onclick=async()=>{claim.disabled=true;try{await comprasCall({op:'centralClaim',id:job.id});await comprasLoad();}catch(e){$('comprasStatus').textContent=e.message;claim.disabled=false;}};
  card.append(name,info,copy,claim);if(job.note){const note=document.createElement('p');note.textContent=job.note;card.append(note)}root.append(card);}
  }catch(e){if(ep===comprasEpoch)$('comprasStatus').textContent=e.message;}finally{if(ep===comprasEpoch){comprasBusy=false;$('comprasRefresh').disabled=false;}}
 }
 function complReq(){if(!me||me.active!==true)throw Error('Acesso não liberado.')}
 $('comprasRefresh').onclick=()=>comprasLoad();
-onAuthStateChanged(auth,()=>{++comprasEpoch;comprasBusy=false;$('comprasJobs').replaceChildren();$('comprasStatus').textContent='Abra a fila para consultar pedidos.';$('comprasRefresh').disabled=false;});
+// Sala exclusiva de compras: não muda as assinaturas ou rotas da Live/chat geral.
+const COMPRAS_ROOM='rooms/compras/messages';let comprasKnown=new Map(),comprasMessages=[],comprasUnsub=null,comprasOwner=null,comprasSending=false;
+const compraProtocol=/^@thIAguinho @Muzi MERCADORIA_COMPRAS_V1 (i_[a-f0-9]{40}(?:,i_[a-f0-9]{40})*)$/;
+function comprasMark(){const badge=$('comprasBadge');if(!myUid){badge.hidden=true;return;}const key='central:compras:read:'+myUid;let marked=0;try{marked=Number(localStorage.getItem(key)||0)}catch{};if(document.body.classList.contains('tab-compras')&&!document.hidden&&comprasMessages.length){marked=Math.max(marked,...comprasMessages.map(m=>Number(m.ts)||0));try{localStorage.setItem(key,String(marked))}catch{}}const count=comprasMessages.filter(m=>m.uid!==myUid&&m.ts>marked).length;badge.hidden=!count;badge.textContent=count>99?'99+':String(count);}
+function comprasRender(){const root=$('comprasMsgs');root.replaceChildren();for(const msg of comprasMessages){const box=document.createElement('article');box.className='msg'+(msg.uid===myUid?' mine':'');box.dataset.msgId=encodeURIComponent(msg.id);box.dataset.who=msg.name;const who=document.createElement('strong');who.textContent=msg.name+' · '+fmt(msg.ts);const body=document.createElement('p');const match=msg.name==='MercadorIA'&&compraProtocol.exec(msg.text||'');if(match){const ids=match[1].split(',');const jobs=ids.map(id=>comprasKnown.get(id)).filter(Boolean);body.textContent=ids.length+' item(ns) encaminhado(s) para pesquisa · 50 km'+(jobs.length?' · '+jobs.map(j=>j.term).join(', '):'');}else{body.textContent=String(msg.text||'');}box.append(who,body);if(match){const proof=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Referência técnica';const raw=document.createElement('p');raw.className='compras-protocol';raw.textContent=msg.text;proof.append(summary,raw);box.append(proof);}if(!match){const copy=document.createElement('button');copy.type='button';copy.className='ghost small';copy.textContent='Copiar';copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.textContent);copy.textContent='Copiado'}catch{$('comprasChatStatus').textContent='Não foi possível copiar automaticamente.'}};box.append(copy);}root.append(box);}comprasMark();}
+function comprasStart(){if(!me||!me.active||!myUid)return;if(comprasOwner===myUid&&comprasUnsub)return;if(comprasUnsub)comprasUnsub();comprasOwner=myUid;const owner=myUid;comprasUnsub=onValue(query(ref(db,COMPRAS_ROOM),orderByChild('ts'),limitToLast(150)),snap=>{if(owner!==myUid||!me?.active)return;comprasMessages=[];snap.forEach(c=>{comprasMessages.push({...c.val(),id:c.key});});$('comprasChatStatus').textContent='Canal Compras conectado.';comprasRender();},()=>{$('comprasChatStatus').textContent='Não foi possível conectar ao canal Compras.';});}
+$('comprasMention').onclick=()=>{const t=$('comprasText');t.value='@thIAguinho @Muzi '+t.value.replace(/^(?:\s*@(?:thIAguinho|Muzi)\b)+\s*/i,'');t.focus();};
+$('comprasComposer').onsubmit=async e=>{e.preventDefault();if(comprasSending||!me?.active||!myUid)return;const text=$('comprasText').value.trim();if(!text)return;const owner=myUid,name=me.name;comprasSending=true;$('comprasSend').disabled=true;try{const mention=text.match(/@(thIAguinho|Muzi)\b/)?.[1]||'';const sent=push(ref(db,COMPRAS_ROOM));await set(sent,{uid:owner,name,text,ts:serverTimestamp(),mention});if(myUid===owner)$('comprasText').value='';$('comprasChatStatus').textContent='Mensagem salva no canal Compras.';if(name!=='thIAguinho'&&myUid===owner){const signal=await requestWakeSignal({auth,uid:owner,messageId:sent.key,text,stillAllowed:()=>myUid===owner&&me?.active===true,fetcher:(url,opts)=>fetch(url,{...opts,body:JSON.stringify({...JSON.parse(opts.body),channel:'compras'})})});if(myUid===owner&&signal!=='not_requested')$('comprasChatStatus').textContent='Mensagem salva. '+wakeLabel(signal);}}catch{$('comprasChatStatus').textContent='Não foi possível enviar; texto preservado.';}finally{comprasSending=false;$('comprasSend').disabled=false;}};
+document.addEventListener('central-tab-change',e=>{if(e.detail?.tab==='tab-compras'){comprasStart();comprasMark();comprasLoad();}});document.addEventListener('visibilitychange',comprasMark);
+onAuthStateChanged(auth,()=>{if(comprasUnsub)comprasUnsub();comprasUnsub=null;comprasOwner=null;comprasMessages=[];comprasKnown.clear();$('comprasMsgs').replaceChildren();$('comprasText').value='';$('comprasBadge').hidden=true;++comprasEpoch;comprasBusy=false;$('comprasJobs').replaceChildren();$('comprasStatus').textContent='Abra a fila para consultar pedidos.';$('comprasRefresh').disabled=false;});
 </script>
 </body>
 </html>
