@@ -477,8 +477,21 @@ body.composer-min #replyPreview{display:none!important}
  #composer .inner>.row textarea{min-height:44px;padding:9px 8px}
 }
 
+/* Reparação Chat geral: mantém composição v34; ações só quando abertas.
+   O painel rola por dentro e nunca cobre o campo de mensagem. */
+body.tab-chat #composer #morePanel{max-height:min(24dvh,190px);overflow-y:auto;overscroll-behavior:contain}
+body.tab-chat.central-keyboard #composer #morePanel{max-height:15dvh}
+body.tab-chat #composer textarea{font-family:inherit;font-size:16px;line-height:1.4}
+body.tab-chat #navBtns{right:max(8px,env(safe-area-inset-right))}
+body.tab-chat #navBtns button{width:44px;height:44px;min-height:44px}
+@media(max-width:640px){
+ body.tab-chat #msgs{padding-inline-end:52px}
+}
+@media(max-height:560px){
+ body.tab-chat #composer #morePanel{max-height:18dvh}
+}
 /* Central: presença verificada, distinta de permissão de acesso. */
-#agentPresence{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 8px;position:sticky;top:var(--header-h);z-index:9;font-size:12px}
+#agentPresence{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--ds-surface-1);margin:0 0 8px;position:sticky;top:var(--header-h);z-index:9;font-size:12px}
 #agentPresence.hidden,body:not(.tab-chat) #agentPresence{display:none!important}
 #agentPresence .presence-agent{display:grid;grid-template-columns:10px auto;gap:1px 6px;align-items:center;flex:1 1 108px;min-width:0}
 #agentPresence .presence-agent i{width:9px;height:9px;border-radius:50%;background:#64748b;border:1px solid #64748b}
@@ -825,6 +838,8 @@ function renderReplyPreview(){
 }
 function clearReply(){replyDraftId=null;renderReplyPreview();}
 function closeMore(){const p=$("morePanel");p.classList.add("hidden");$("btnMore").setAttribute("aria-expanded","false");$("btnMore").textContent="⋯ Mais";}
+$("text").addEventListener("focus",closeMore);
+document.addEventListener("central-tab-change",()=>closeMore());
 function startReply(id){
   if(sending||!canUseChat()||!replyTarget(id))return;
   replyDraftId=id;renderReplyPreview();closeMore();
@@ -1236,7 +1251,7 @@ $("btnSend").onclick = async () => {
       const sentRef=push(ref(db,ROOM+"/messages"));
       await set(sentRef,{uid,name,text:storedText,ts:serverTimestamp(),mention});
       replySent();
-      if(stillAllowed())$("text").value="";
+      if(stillAllowed()){$("text").value="";closeMore();}
       if(stillAllowed()&&name!=="thIAguinho")signalPromise=requestWakeSignal({auth,uid,messageId:sentRef.key,text,stillAllowed});
     }
     for(const entry of entries){
